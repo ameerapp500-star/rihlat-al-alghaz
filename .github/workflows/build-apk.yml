@@ -25,13 +25,26 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Init Capacitor Android
+      - name: Prepare or Update Capacitor Android
         run: |
-          npm init -y
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "رحلة الألغاز" "com.ameer.riddlejourney" --web-dir=www
-          npx cap add android
-          npx cap copy android
+          if [ ! -f capacitor.config.json ]; then
+            npx cap init "رحلة الألغاز" "com.ameer.riddlejourney" --web-dir=www
+          fi
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Bump versionCode for update install
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          CODE="${{ github.run_number }}"
+          sed -i "s/versionCode [0-9]*/versionCode ${CODE}/" "$GRADLE_FILE"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.0.${CODE}\"/" "$GRADLE_FILE"
 
       - name: Build Debug APK
         run: |
