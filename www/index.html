@@ -8,12 +8,11 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh; color: #fff; background: #0c5d8a; overflow-x: hidden;
+      min-height: 100vh; color: #fff; background: #0a4d75; overflow-x: hidden;
     }
     .screen { display: none; min-height: 100vh; flex-direction: column; }
     .screen.active { display: flex; }
 
-    /* شاشة البداية */
     #splash {
       background: linear-gradient(180deg, #1b1044 0%, #6b246c 55%, #d96b43 100%);
       justify-content: space-between; align-items: center; padding: 36px 18px 18px; text-align: center;
@@ -35,12 +34,10 @@
       color: #fff; font-size: 26px; font-weight: 900; padding: 16px 64px;
       border-radius: 999px; cursor: pointer; box-shadow: 0 9px 0 #175c10;
     }
-    .start-btn:active { transform: translateY(5px); box-shadow: 0 4px 0 #175c10; }
 
-    /* شاشة المحافظة والجزيرة */
     header {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px 14px; background: rgba(0,0,0,0.38);
+      padding: 10px 14px; background: rgba(0,0,0,0.4);
     }
     .pill {
       background: linear-gradient(180deg, #f3c846, #b67d12); color: #231400;
@@ -54,21 +51,30 @@
       max-width: 440px; width: 100%; margin: 8px auto 0; padding: 0 12px; font-size: 13px;
     }
 
+    .island-scroll {
+      width: 100%; max-width: 440px; height: 68vh; margin: 8px auto 12px;
+      border-radius: 22px; overflow-y: auto; position: relative;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255,255,255,0.22), transparent 35%),
+        linear-gradient(180deg, #2196d4 0%, #0e6396 100%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.2), 0 14px 30px rgba(0,0,0,0.45);
+    }
     .island-stage {
-      position: relative; width: 100%; max-width: 440px; aspect-ratio: 3 / 4;
-      margin: 8px auto 12px; border-radius: 22px; overflow: hidden;
-      background: url('./island.png') center / cover no-repeat, linear-gradient(180deg, #1b8ec7, #0b4f78);
-      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      position: relative; width: 100%; min-height: 920px;
+      background-position: center; background-size: cover; background-repeat: no-repeat;
+    }
+    .island-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
     }
     .lvl-btn {
       position: absolute; transform: translate(-50%, -50%);
-      width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff;
-      font-weight: 900; font-size: 12px; color: #fff; cursor: pointer;
+      width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid #fff;
+      font-weight: 900; font-size: 13px; color: #fff; cursor: pointer; z-index: 2;
       background: linear-gradient(180deg, #35c45a, #177a32);
-      box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+      box-shadow: 0 5px 0 rgba(0,0,0,0.45);
     }
     .lvl-btn.current { background: linear-gradient(180deg, #ffe047, #d68e09); color: #1b1100; }
-    .lvl-btn.locked { background: linear-gradient(180deg, #64748b, #334155); opacity: 0.92; }
+    .lvl-btn.locked { background: linear-gradient(180deg, #546e7a, #263238); opacity: 0.94; }
 
     .puzzle-modal {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75);
@@ -86,13 +92,12 @@
     }
     footer {
       margin-top: auto; text-align: center; padding: 10px; font-size: 12px;
-      background: rgba(4, 18, 30, 0.88);
+      background: rgba(4, 18, 30, 0.9);
     }
   </style>
 </head>
 <body>
 
-  <!-- شاشة البداية -->
   <section id="splash" class="screen active">
     <div>
       <div class="tiles">
@@ -107,13 +112,12 @@
           <div class="tile teal">ز</div>
         </div>
       </div>
-      <div class="badge">19 محافظة عراقية · 380+ مرحلة متدرجة</div>
+      <div class="badge">19 محافظة عراقية · 391 مرحلة متدرجة</div>
     </div>
     <button class="start-btn" id="startBtn">ابدأ</button>
     <footer>© 2026 رحلة الألغاز — المطور: أمير · جميع الحقوق محفوظة</footer>
   </section>
 
-  <!-- شاشة اللعبة -->
   <section id="game" class="screen">
     <header>
       <button class="pill" id="backSplash">الرئيسية</button>
@@ -123,10 +127,27 @@
 
     <div class="meta-bar">
       <span id="stageInfo">المرحلة المفتوحة: 1 / 32</span>
-      <span id="totalInfo">المجموع: 0 / 388</span>
+      <span id="totalInfo">المجموع: 0 / 391</span>
     </div>
 
-    <div class="island-stage" id="stage"></div>
+    <div class="island-scroll" id="scrollBox">
+      <div class="island-stage" id="stage">
+        <svg class="island-svg" id="islandSvg" viewBox="0 0 400 920" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="terra3d" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8ec45a" />
+              <stop offset="55%" stop-color="#d5be6a" />
+              <stop offset="100%" stop-color="#a5763a" />
+            </linearGradient>
+          </defs>
+          <path d="M55,895 C25,720 35,340 72,110 C110,35 290,35 332,110 C370,340 375,720 340,895 C250,918 140,918 55,895 Z"
+                fill="#6e471e" opacity="0.75" transform="translate(0,12)" />
+          <path d="M55,895 C25,720 35,340 72,110 C110,35 290,35 332,110 C370,340 375,720 340,895 C250,918 140,918 55,895 Z"
+                fill="url(#terra3d)" stroke="#f5e6a3" stroke-width="4" />
+          <path id="trailPath" fill="none" stroke="#fff8d6" stroke-width="4" stroke-dasharray="8 8" opacity="0.9" />
+        </svg>
+      </div>
+    </div>
 
     <div class="puzzle-modal" id="modal">
       <div class="modal-card">
@@ -164,13 +185,20 @@
       { id: 'halabja', name: 'حلبجة', stages: 12 }
     ];
 
-    const KEY = 'rihlat_al_alghaz_v2';
+    const KEY = 'rihlat_al_alghaz_v3';
     const state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
-      coins: 120,
-      govId: 'baghdad',
-      progress: {} // { [govId]: highestUnlockedStage }
+      coins: 120, govId: 'baghdad', progress: {}
     };
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+    // اختبار وجود island.png بدون كسر التصميم إذا لم تكن مرفوعة
+    const stageEl = document.getElementById('stage');
+    const probe = new Image();
+    probe.onload = () => {
+      stageEl.style.backgroundImage = "url('./island.png')";
+      document.getElementById('islandSvg').style.opacity = '0.28';
+    };
+    probe.src = './island.png';
 
     const govSelect = document.getElementById('govSelect');
     GOVS.forEach(g => {
@@ -181,13 +209,16 @@
       govSelect.appendChild(o);
     });
 
-    function getStageCoords(index, total) {
-      // مسار متعرج صاعد من أسفل الجزيرة (1) إلى أعلاها (total)
-      const t = total === 1 ? 0 : index / (total - 1);
-      const y = 90 - t * 76;
-      const wave = Math.sin(index * 1.15) * 24;
-      const x = Math.min(86, Math.max(14, 50 + wave));
-      return [x, y];
+    function getStageCoords(index, total, heightPx) {
+      const padTop = 70;
+      const padBottom = 60;
+      const usable = Math.max(240, heightPx - padTop - padBottom);
+      const stepY = total > 1 ? usable / (total - 1) : 0;
+      const yPx = heightPx - padBottom - index * stepY;
+      // مسار متعرج متباعد (3 أعمدة متناوبة) لمنع التداخل نهائياً
+      const cols = [24, 50, 76, 50];
+      const xPct = cols[index % cols.length];
+      return [xPct, (yPx / heightPx) * 100, (xPct / 100) * 400, (yPx / heightPx) * 920];
     }
 
     function render() {
@@ -200,20 +231,28 @@
       document.getElementById('stageInfo').textContent = `المرحلة المفتوحة: ${unlocked} / ${gov.stages}`;
       document.getElementById('totalInfo').textContent = `المجموع: ${solvedTotal} / ${totalStages}`;
 
-      const stage = document.getElementById('stage');
-      stage.querySelectorAll('.lvl-btn').forEach(b => b.remove());
+      const heightPx = Math.max(520, gov.stages * 46 + 120);
+      stageEl.style.minHeight = heightPx + 'px';
+      document.getElementById('islandSvg').setAttribute('viewBox', `0 0 400 ${heightPx}`);
+
+      stageEl.querySelectorAll('.lvl-btn').forEach(b => b.remove());
+      const pts = [];
 
       for (let i = 0; i < gov.stages; i++) {
         const lvl = i + 1;
-        const [x, y] = getStageCoords(i, gov.stages);
+        const [xPct, yPct, svgX, svgY] = getStageCoords(i, gov.stages, heightPx);
+        pts.push(`${i === 0 ? 'M' : 'L'} ${svgX.toFixed(1)} ${svgY.toFixed(1)}`);
+
         const btn = document.createElement('button');
         btn.className = 'lvl-btn ' + (lvl < unlocked ? '' : (lvl === unlocked ? 'current' : 'locked'));
-        btn.style.left = x + '%';
-        btn.style.top = y + '%';
+        btn.style.left = xPct + '%';
+        btn.style.top = yPct + '%';
         btn.textContent = lvl;
         btn.onclick = () => openPuzzle(gov, lvl, lvl <= unlocked);
-        stage.appendChild(btn);
+        stageEl.appendChild(btn);
       }
+
+      document.getElementById('trailPath').setAttribute('d', pts.join(' '));
     }
 
     function openPuzzle(gov, lvl, isOpen) {
@@ -229,7 +268,7 @@
         return;
       }
 
-      document.getElementById('mQ').textContent = `تحدي ${gov.name} (${lvl}): اختر الإجابة الصحيحة للانتقال للمرحلة التالية.`;
+      document.getElementById('mQ').textContent = `تحدي ${gov.name} (${lvl}): اختر الإجابة الصحيحة.`;
       ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'].forEach((txt, idx) => {
         const b = document.createElement('button');
         b.className = 'opt';
@@ -240,7 +279,7 @@
             if (lvl >= cur && lvl < gov.stages) state.progress[gov.id] = lvl + 1;
             state.coins += 10;
             save();
-            document.getElementById('mMsg').textContent = 'مضبوط! +10 عملات وتقدم بالمرحلة';
+            document.getElementById('mMsg').textContent = 'مضبوط! +10 عملات';
             render();
           } else {
             document.getElementById('mMsg').textContent = 'مو هذا، جرّب خيار ثاني';
