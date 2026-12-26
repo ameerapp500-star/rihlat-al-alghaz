@@ -12,84 +12,137 @@
       min-height: 100vh;
       color: #fff;
       overflow-x: hidden;
+      background: #0b3c5d;
     }
     .screen { display: none; min-height: 100vh; flex-direction: column; }
     .screen.active { display: flex; }
 
-    /* شاشة البداية */
+    /* شاشة البداية 3D */
     #splash {
-      background: linear-gradient(180deg, #1b1044 0%, #6b246c 55%, #d96b43 100%);
+      background: radial-gradient(circle at 50% 25%, #7c2d8a 0%, #2a1252 55%, #120926 100%);
       justify-content: space-between;
       align-items: center;
-      padding: 40px 20px 20px;
+      padding: 36px 18px 18px;
       text-align: center;
     }
-    .tiles { display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 24px; }
+    .tiles { display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 20px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .tile {
       width: 54px; height: 62px; border-radius: 14px;
       display: grid; place-items: center; font-size: 28px; font-weight: 900;
-      box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+      transform: perspective(500px) rotateX(8deg);
+      box-shadow: 0 7px 0 rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.45);
     }
-    .tile.gold { background: linear-gradient(180deg, #ffd859, #e29b14); color: #2a1600; }
-    .tile.teal { background: linear-gradient(180deg, #43d9be, #138a7a); color: #052622; }
+    .tile.gold { background: linear-gradient(180deg, #ffe27a, #d88d0c); color: #2a1600; }
+    .tile.teal { background: linear-gradient(180deg, #56ebd0, #128474); color: #052622; }
     .badge {
-      background: rgba(18, 9, 38, 0.72);
+      background: rgba(10, 8, 24, 0.72);
       border: 1px solid rgba(255,255,255,0.22);
       border-radius: 999px; padding: 8px 18px; font-size: 14px; margin-top: 16px;
     }
     .start-btn {
-      background: linear-gradient(180deg, #7be043, #2f9e22);
+      background: linear-gradient(180deg, #8ef04b, #28941c);
       border: 3px solid #fff; color: #fff; font-size: 26px; font-weight: 900;
       padding: 16px 64px; border-radius: 999px; cursor: pointer;
-      box-shadow: 0 8px 0 #1b6312, 0 14px 24px rgba(0,0,0,0.35);
+      box-shadow: 0 9px 0 #175c10, 0 18px 28px rgba(0,0,0,0.45);
     }
-    .start-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #1b6312; }
+    .start-btn:active { transform: translateY(5px); box-shadow: 0 4px 0 #175c10; }
 
-    /* شاشة الخريطة واللعبة */
-    #game { background: linear-gradient(180deg, #0e3b5e 0%, #082036 100%); }
+    /* شاشة الجزيرة 3D */
+    #game {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255,255,255,0.16), transparent 35%),
+        linear-gradient(180deg, #1679b5 0%, #0d4f7a 55%, #072c47 100%);
+    }
     header {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 12px 14px; background: rgba(0,0,0,0.35);
+      padding: 12px 14px; background: rgba(4, 22, 38, 0.45);
+      backdrop-filter: blur(6px);
     }
     .pill {
-      background: #133552; border: 2px solid #f4c430; border-radius: 999px;
-      padding: 6px 14px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(180deg, #1f5c8a, #103552);
+      border: 2px solid #f6c93b; border-radius: 999px;
+      padding: 6px 14px; font-weight: 800; color: #fff; cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
     }
     .map-wrap {
       flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 12px;
       align-items: center; justify-content: center;
     }
+
+    /* جزيرة ثلاثية الأبعاد */
+    .island-card {
+      width: 100%; max-width: 440px;
+      border-radius: 28px;
+      padding: 14px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255,232,140,0.22), transparent 55%),
+        linear-gradient(180deg, #2196d4 0%, #0e6396 100%);
+      border: 2px solid rgba(255,255,255,0.25);
+      box-shadow: 0 18px 34px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.25);
+    }
     svg#iraqMap {
-      width: 100%; max-width: 440px; height: auto;
-      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.45));
+      width: 100%; height: auto; display: block;
+      filter: drop-shadow(0 14px 16px rgba(0,0,0,0.45));
     }
-    .gov-shape {
-      fill: #246a9c; stroke: #aee2ff; stroke-width: 1.6;
-      cursor: pointer; transition: 0.15s;
+    .island-base {
+      fill: #9b6b36;
+      stroke: #5c3a16;
+      stroke-width: 2;
     }
-    .gov-shape:hover, .gov-shape.active { fill: #f4c430; stroke: #fff; }
-    .gov-label {
-      fill: #fff; font-size: 11px; font-weight: 800;
-      text-anchor: middle; pointer-events: none;
+    .island-top {
+      fill: url(#landGrad);
+      stroke: #e9d58c;
+      stroke-width: 2.2;
     }
+    .path-line {
+      fill: none;
+      stroke: #fff3c4;
+      stroke-width: 3;
+      stroke-dasharray: 5 5;
+      opacity: 0.85;
+    }
+    .node-circle {
+      stroke: #fff;
+      stroke-width: 2;
+      cursor: pointer;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));
+    }
+    .node-circle.solved { fill: #35c45a; }
+    .node-circle.active { fill: #ffd53d; }
+    .node-circle.locked { fill: #2b7bb0; }
+    .node-text {
+      fill: #111;
+      font-size: 9.5px;
+      font-weight: 900;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    /* صندوق اللغز 3D */
     .puzzle-box {
       width: 100%; max-width: 440px;
-      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 18px; padding: 14px;
+      background: linear-gradient(180deg, rgba(19, 58, 92, 0.94), rgba(9, 29, 48, 0.96));
+      border: 2px solid rgba(246,201,59,0.55);
+      border-radius: 22px; padding: 14px;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.35);
     }
-    .puzzle-box h3 { margin: 0 0 6px; color: #ffd859; font-size: 17px; }
+    .puzzle-box h3 { margin: 0 0 6px; color: #ffe066; font-size: 17px; }
     .puzzle-box p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .opt-btn {
-      background: #184d78; border: 1px solid #6ec2f7; color: #fff;
-      border-radius: 12px; padding: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(180deg, #2774ad, #15466e);
+      border: 1px solid #8bd3ff; color: #fff;
+      border-radius: 14px; padding: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 0 #0b2942;
     }
-    .msg { margin-top: 10px; min-height: 22px; font-size: 14px; color: #9effa9; }
+    .opt-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0b2942; }
+    .msg { margin-top: 10px; min-height: 22px; font-size: 14px; color: #9effa9; font-weight: 700; }
 
     footer {
       text-align: center; padding: 10px 12px; font-size: 12px;
-      background: rgba(5, 16, 28, 0.85); border-top: 1px solid rgba(244,196,48,0.4);
+      background: rgba(5, 16, 28, 0.88);
+      border-top: 1px solid rgba(244,196,48,0.45);
     }
   </style>
 </head>
@@ -110,14 +163,14 @@
           <div class="tile teal">ز</div>
         </div>
       </div>
-      <div class="badge">19 محافظة عراقية · خريطة تفاعلية وألغاز</div>
+      <div class="badge">19 محافظة عراقية · جزيرة ألغاز 3D</div>
     </div>
 
     <button class="start-btn" id="startBtn">ابدأ</button>
     <footer>© 2026 رحلة الألغاز — المطور: أمير · جميع الحقوق محفوظة</footer>
   </section>
 
-  <!-- شاشة الخريطة واللغز -->
+  <!-- شاشة الجزيرة واللغز -->
   <section id="game" class="screen">
     <header>
       <button class="pill" id="backSplash">الرئيسية</button>
@@ -126,12 +179,27 @@
     </header>
 
     <div class="map-wrap">
-      <svg id="iraqMap" viewBox="0 0 360 360">
-        <!-- حدود تقريبية لخريطة العراق -->
-        <polygon points="95,28 165,20 218,52 248,96 296,178 326,256 268,334 218,320 176,274 128,236 52,188 30,136 68,78"
-                 fill="rgba(255,255,255,0.05)" stroke="#f4c430" stroke-width="2" />
-        <g id="govNodes"></g>
-      </svg>
+      <div class="island-card">
+        <svg id="iraqMap" viewBox="0 0 360 360">
+          <defs>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#87b85a" />
+              <stop offset="55%" stop-color="#d8c373" />
+              <stop offset="100%" stop-color="#b88c4a" />
+            </linearGradient>
+          </defs>
+
+          <!-- قاعدة 3D للجزيرة -->
+          <polygon class="island-base"
+            points="95,44 165,36 218,68 248,112 296,194 326,272 268,346 218,332 176,288 128,250 52,202 30,152 68,94" />
+          <!-- سطح الجزيرة -->
+          <polygon class="island-top"
+            points="95,28 165,20 218,52 248,96 296,178 326,256 268,334 218,320 176,274 128,236 52,188 30,136 68,78" />
+
+          <polyline id="routeLine" class="path-line" points="" />
+          <g id="govNodes"></g>
+        </svg>
+      </div>
 
       <div class="puzzle-box">
         <h3 id="puzzleTitle">لغز بغداد</h3>
@@ -184,19 +252,25 @@
       document.getElementById('puzzleQ').textContent = g.q;
       document.getElementById('msg').textContent = state.solved[g.id] ? 'تم حل لغز هذه المحافظة ✓' : '';
 
+      document.getElementById('routeLine').setAttribute(
+        'points',
+        GOVS.map(item => `${item.x},${item.y}`).join(' ')
+      );
+
       const nodes = document.getElementById('govNodes');
       nodes.innerHTML = '';
       GOVS.forEach((item, idx) => {
+        const cls = idx === state.activeIdx ? 'active' : (state.solved[item.id] ? 'solved' : 'locked');
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        c.setAttribute('cx', item.x); c.setAttribute('cy', item.y); c.setAttribute('r', 12);
-        c.setAttribute('class', 'gov-shape' + (idx === state.activeIdx ? ' active' : ''));
+        c.setAttribute('cx', item.x); c.setAttribute('cy', item.y); c.setAttribute('r', 12.5);
+        c.setAttribute('class', `node-circle ${cls}`);
         c.onclick = () => { state.activeIdx = idx; save(); renderGame(); };
         nodes.appendChild(c);
 
         const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        t.setAttribute('x', item.x); t.setAttribute('y', item.y + 4);
-        t.setAttribute('class', 'gov-label');
-        t.textContent = item.name.slice(0, 4);
+        t.setAttribute('x', item.x); t.setAttribute('y', item.y + 3.5);
+        t.setAttribute('class', 'node-text');
+        t.textContent = idx + 1;
         nodes.appendChild(t);
       });
 
@@ -210,7 +284,7 @@
           if (i === g.ans) {
             if (!state.solved[g.id]) { state.solved[g.id] = true; state.coins += 20; save(); }
             document.getElementById('msg').textContent = 'كفو! إجابة صحيحة +20 عملة';
-            document.getElementById('coins').textContent = state.coins;
+            renderGame();
           } else {
             document.getElementById('msg').textContent = 'مو هاي، جرّب غير خيار';
           }
