@@ -5,115 +5,222 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>رحلة الألغاز</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #1693c9 0%, #0d5c8a 100%);
-      color: #fff;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      color: #fff;
+      overflow-x: hidden;
     }
-    header {
-      display: flex;
+    .screen { display: none; min-height: 100vh; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* شاشة البداية */
+    #splash {
+      background: linear-gradient(180deg, #1b1044 0%, #6b246c 55%, #d96b43 100%);
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      background: rgba(0, 0, 0, 0.25);
+      padding: 40px 20px 20px;
+      text-align: center;
+    }
+    .tiles { display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 24px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .tile {
+      width: 54px; height: 62px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 28px; font-weight: 900;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+    }
+    .tile.gold { background: linear-gradient(180deg, #ffd859, #e29b14); color: #2a1600; }
+    .tile.teal { background: linear-gradient(180deg, #43d9be, #138a7a); color: #052622; }
+    .badge {
+      background: rgba(18, 9, 38, 0.72);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px; padding: 8px 18px; font-size: 14px; margin-top: 16px;
+    }
+    .start-btn {
+      background: linear-gradient(180deg, #7be043, #2f9e22);
+      border: 3px solid #fff; color: #fff; font-size: 26px; font-weight: 900;
+      padding: 16px 64px; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 8px 0 #1b6312, 0 14px 24px rgba(0,0,0,0.35);
+    }
+    .start-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #1b6312; }
+
+    /* شاشة الخريطة واللعبة */
+    #game { background: linear-gradient(180deg, #0e3b5e 0%, #082036 100%); }
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 14px; background: rgba(0,0,0,0.35);
     }
     .pill {
-      background: #173d5c;
-      border: 2px solid #f4c430;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-weight: 700;
+      background: #133552; border: 2px solid #f4c430; border-radius: 999px;
+      padding: 6px 14px; font-weight: 700; color: #fff; cursor: pointer;
     }
-    main {
-      flex: 1;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 12px;
-      align-content: start;
+    .map-wrap {
+      flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+      align-items: center; justify-content: center;
     }
-    .gov-card {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-      cursor: pointer;
+    svg#iraqMap {
+      width: 100%; max-width: 440px; height: auto;
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.45));
     }
-    .gov-card.active {
-      border-color: #ffd54f;
-      box-shadow: 0 0 14px rgba(255, 213, 79, 0.6);
+    .gov-shape {
+      fill: #246a9c; stroke: #aee2ff; stroke-width: 1.6;
+      cursor: pointer; transition: 0.15s;
     }
+    .gov-shape:hover, .gov-shape.active { fill: #f4c430; stroke: #fff; }
+    .gov-label {
+      fill: #fff; font-size: 11px; font-weight: 800;
+      text-anchor: middle; pointer-events: none;
+    }
+    .puzzle-box {
+      width: 100%; max-width: 440px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 18px; padding: 14px;
+    }
+    .puzzle-box h3 { margin: 0 0 6px; color: #ffd859; font-size: 17px; }
+    .puzzle-box p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt-btn {
+      background: #184d78; border: 1px solid #6ec2f7; color: #fff;
+      border-radius: 12px; padding: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .msg { margin-top: 10px; min-height: 22px; font-size: 14px; color: #9effa9; }
+
     footer {
-      text-align: center;
-      padding: 10px 12px;
-      font-size: 13px;
-      background: rgba(10, 32, 50, 0.75);
-      border-top: 1px solid rgba(244, 196, 48, 0.45);
+      text-align: center; padding: 10px 12px; font-size: 12px;
+      background: rgba(5, 16, 28, 0.85); border-top: 1px solid rgba(244,196,48,0.4);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="pill" id="govTitle">العراق</div>
-    <div class="pill">🪙 <span id="coins">120</span></div>
-  </header>
 
-  <main id="govList"></main>
+  <!-- شاشة البداية -->
+  <section id="splash" class="screen active">
+    <div>
+      <div class="tiles">
+        <div class="row">
+          <div class="tile gold">ر</div><div class="tile gold">ح</div>
+          <div class="tile gold">ل</div><div class="tile gold">ة</div>
+        </div>
+        <div class="row">
+          <div class="tile teal">ا</div><div class="tile teal">ل</div>
+          <div class="tile teal">أ</div><div class="tile teal">ل</div>
+          <div class="tile teal">غ</div><div class="tile teal">ا</div>
+          <div class="tile teal">ز</div>
+        </div>
+      </div>
+      <div class="badge">19 محافظة عراقية · خريطة تفاعلية وألغاز</div>
+    </div>
 
-  <footer>© 2026 رحلة الألغاز — المطور: أمير · جميع الحقوق محفوظة</footer>
+    <button class="start-btn" id="startBtn">ابدأ</button>
+    <footer>© 2026 رحلة الألغاز — المطور: أمير · جميع الحقوق محفوظة</footer>
+  </section>
+
+  <!-- شاشة الخريطة واللغز -->
+  <section id="game" class="screen">
+    <header>
+      <button class="pill" id="backSplash">الرئيسية</button>
+      <div class="pill" id="govName">بغداد</div>
+      <div class="pill">🪙 <span id="coins">120</span></div>
+    </header>
+
+    <div class="map-wrap">
+      <svg id="iraqMap" viewBox="0 0 360 360">
+        <!-- حدود تقريبية لخريطة العراق -->
+        <polygon points="95,28 165,20 218,52 248,96 296,178 326,256 268,334 218,320 176,274 128,236 52,188 30,136 68,78"
+                 fill="rgba(255,255,255,0.05)" stroke="#f4c430" stroke-width="2" />
+        <g id="govNodes"></g>
+      </svg>
+
+      <div class="puzzle-box">
+        <h3 id="puzzleTitle">لغز بغداد</h3>
+        <p id="puzzleQ">أي معلم يقع على ضفاف دجلة في بغداد؟</p>
+        <div class="opts" id="opts"></div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+
+    <footer>© 2026 رحلة الألغاز — المطور: أمير · جميع الحقوق محفوظة</footer>
+  </section>
 
   <script>
-    const STATE_KEY = 'rihlat_al_alghaz_state_v1';
-    const GOVERNORATES = [
-      { name: 'بغداد', levels: 32 }, { name: 'البصرة', levels: 32 },
-      { name: 'نينوى', levels: 30 }, { name: 'أربيل', levels: 30 },
-      { name: 'كربلاء', levels: 22 }, { name: 'النجف', levels: 22 },
-      { name: 'بابل', levels: 22 }, { name: 'كركوك', levels: 22 },
-      { name: 'الأنبار', levels: 20 }, { name: 'ذي قار', levels: 20 },
-      { name: 'صلاح الدين', levels: 20 }, { name: 'ديالى', levels: 20 },
-      { name: 'السليمانية', levels: 15 }, { name: 'واسط', levels: 15 },
-      { name: 'ميسان', levels: 15 }, { name: 'القادسية', levels: 15 },
-      { name: 'المثنى', levels: 15 }, { name: 'دهوك', levels: 15 },
-      { name: 'حلبجة', levels: 14 }
+    const KEY = 'rihlat_al_alghaz_map_v1';
+    const GOVS = [
+      { id: 'duhok', name: 'دهوك', x: 118, y: 46, q: 'بماذا تشتهر محافظة دهوك؟', opts: ['جبالها وشلالاتها', 'الأهوار', 'الصحراء الغربية', 'الميناء البحري'], ans: 0 },
+      { id: 'erbil', name: 'أربيل', x: 162, y: 66, q: 'ما أقدم معلم في وسط أربيل؟', opts: ['قلعة أربيل', 'منارة الحدباء', 'برج بغداد', 'سد الموصل'], ans: 0 },
+      { id: 'sulaymaniyah', name: 'السليمانية', x: 214, y: 84, q: 'بماذا تُعرف السليمانية؟', opts: ['عاصمة الثقافة', 'العتبات المقدسة', 'بوابة الخليج', 'بابل الأثرية'], ans: 0 },
+      { id: 'halabja', name: 'حلبجة', x: 244, y: 108, q: 'أين تقع حلبجة؟', opts: ['شرق إقليم كردستان', 'جنوب البصرة', 'غرب الأنبار', 'وسط الفرات'], ans: 0 },
+      { id: 'nineveh', name: 'نينوى', x: 108, y: 92, q: 'ما المدينة التاريخية في نينوى؟', opts: ['الموصل ونينوى', 'الكوفة', 'واسط', 'العمارة'], ans: 0 },
+      { id: 'kirkuk', name: 'كركوك', x: 178, y: 114, q: 'بماذا تشتهر كركوك؟', opts: ['قلعة كركوك والنفط', 'الأهوار', 'جزيرة الفاو', 'الرمادي'], ans: 0 },
+      { id: 'salah', name: 'صلاح الدين', x: 146, y: 146, q: 'ما المعلم الشهير في سامراء؟', opts: ['المئذنة الملوية', 'شناشيل البصرة', 'أسد بابل', 'مرقد الإمام علي'], ans: 0 },
+      { id: 'diyala', name: 'ديالى', x: 214, y: 156, q: 'بماذا تشتهر ديالى؟', opts: ['بساتين البرتقال', 'الميناء الكبير', 'بوابة عشتار', 'بحر النجف'], ans: 0 },
+      { id: 'anbar', name: 'الأنبار', x: 84, y: 186, q: 'ما أكبر محافظات العراق مساحة؟', opts: ['الأنبار', 'المثنى', 'كربلاء', 'النجف'], ans: 0 },
+      { id: 'baghdad', name: 'بغداد', x: 176, y: 188, q: 'ما الشارع التراثي الشهير في بغداد؟', opts: ['شارع المتنبي', 'كورنيش شط العرب', 'وادي السلام', 'بوابة بابل'], ans: 0 },
+      { id: 'karbala', name: 'كربلاء', x: 152, y: 218, q: 'بماذا تشتهر كربلاء؟', opts: ['العتبة الحسينية والعباسية', 'ميناء أم قصر', 'جبل سنجار', 'سد دوكان'], ans: 0 },
+      { id: 'babylon', name: 'بابل', x: 184, y: 222, q: 'أي أثر عالمي يقع في بابل؟', opts: ['بوابة عشتار وبابل', 'ملوية سامراء', 'قلعة أربيل', 'شناشيل البصرة'], ans: 0 },
+      { id: 'wasit', name: 'واسط', x: 234, y: 212, q: 'ما المدينة التاريخية في واسط؟', opts: ['واسط الأثرية', 'أور', 'الحضر', 'سامراء'], ans: 0 },
+      { id: 'najaf', name: 'النجف', x: 156, y: 254, q: 'بماذا تُعرف النجف الأشرف؟', opts: ['المرقد العلوي والحوزة', 'الميناء البحري', 'شلالات بيخال', 'جسر الأئمة'], ans: 0 },
+      { id: 'qadisiyah', name: 'القادسية', x: 196, y: 248, q: 'ما مركز محافظة القادسية؟', opts: ['الديوانية', 'الرمادي', 'بعقوبة', 'الكوت'], ans: 0 },
+      { id: 'maysan', name: 'ميسان', x: 266, y: 242, q: 'ما المعلم الطبيعي البارز في ميسان؟', opts: ['أهوار العمارة', 'جبل حمرين', 'قلعة كركوك', 'بوابة بابل'], ans: 0 },
+      { id: 'muthanna', name: 'المثنى', x: 186, y: 294, q: 'ما أثرها السومري المعروف؟', opts: ['الوركاء', 'آشور', 'الحضر', 'نمرود'], ans: 0 },
+      { id: 'dhiqar', name: 'ذي قار', x: 238, y: 282, q: 'أي معلم سومري شهير في ذي قار؟', opts: ['زقورة أور', 'الملوية', 'القلعة', 'المتنبي'], ans: 0 },
+      { id: 'basra', name: 'البصرة', x: 288, y: 312, q: 'بماذا تشتهر البصرة؟', opts: ['شط العرب والموانئ', 'جبال زاغروس', 'الصحراء الغربية', 'الملوية'], ans: 0 }
     ];
 
-    const state = JSON.parse(localStorage.getItem(STATE_KEY) || 'null') || {
-      coins: 120,
-      currentGov: 0,
-      completed: {}
-    };
+    const state = JSON.parse(localStorage.getItem(KEY) || 'null') || { coins: 120, activeIdx: 9, solved: {} };
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
-    function save() {
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
     }
 
-    function render() {
+    function renderGame() {
+      const g = GOVS[state.activeIdx];
       document.getElementById('coins').textContent = state.coins;
-      document.getElementById('govTitle').textContent = GOVERNORATES[state.currentGov].name;
-      const list = document.getElementById('govList');
-      list.innerHTML = '';
-      GOVERNORATES.forEach((g, idx) => {
-        const done = state.completed[g.name] || 0;
-        const el = document.createElement('div');
-        el.className = 'gov-card' + (idx === state.currentGov ? ' active' : '');
-        el.innerHTML = `<strong>${g.name}</strong><div>${done} / ${g.levels} مرحلة</div>`;
-        el.onclick = () => {
-          state.currentGov = idx;
-          state.completed[g.name] = Math.min(g.levels, done + 1);
-          state.coins += 10;
-          save();
-          render();
+      document.getElementById('govName').textContent = g.name;
+      document.getElementById('puzzleTitle').textContent = `لغز ${g.name}`;
+      document.getElementById('puzzleQ').textContent = g.q;
+      document.getElementById('msg').textContent = state.solved[g.id] ? 'تم حل لغز هذه المحافظة ✓' : '';
+
+      const nodes = document.getElementById('govNodes');
+      nodes.innerHTML = '';
+      GOVS.forEach((item, idx) => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', item.x); c.setAttribute('cy', item.y); c.setAttribute('r', 12);
+        c.setAttribute('class', 'gov-shape' + (idx === state.activeIdx ? ' active' : ''));
+        c.onclick = () => { state.activeIdx = idx; save(); renderGame(); };
+        nodes.appendChild(c);
+
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', item.x); t.setAttribute('y', item.y + 4);
+        t.setAttribute('class', 'gov-label');
+        t.textContent = item.name.slice(0, 4);
+        nodes.appendChild(t);
+      });
+
+      const opts = document.getElementById('opts');
+      opts.innerHTML = '';
+      g.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => {
+          if (i === g.ans) {
+            if (!state.solved[g.id]) { state.solved[g.id] = true; state.coins += 20; save(); }
+            document.getElementById('msg').textContent = 'كفو! إجابة صحيحة +20 عملة';
+            document.getElementById('coins').textContent = state.coins;
+          } else {
+            document.getElementById('msg').textContent = 'مو هاي، جرّب غير خيار';
+          }
         };
-        list.appendChild(el);
+        opts.appendChild(b);
       });
     }
-    render();
+
+    document.getElementById('startBtn').onclick = () => { renderGame(); showScreen('game'); };
+    document.getElementById('backSplash').onclick = () => showScreen('splash');
   </script>
 </body>
 </html>
