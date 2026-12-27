@@ -23,6 +23,78 @@ jobs:
           npx cap init "رحلة الألغاز" com.amir.alghaz --web-dir=www
           npx cap add android
           sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' android/app/src/main/AndroidManifest.xml
+      - name: Ads (Start.io)
+        env:
+          # true = إعلانات تجريبية للفحص. قبل النشر بالمتجر خليها false
+          TEST_ADS: "true"
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          J=android/app/src/main/java/com/amir/alghaz
+          sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
+          sed -i 's#</application>#    <provider android:name="com.startapp.sdk.adsbase.StartAppInitProvider" android:authorities="${applicationId}.startappinitprovider" tools:node="remove" />\n    </application>#' $M
+          printf '\ndependencies {\n    implementation "com.startapp:inapp-sdk:5.+"\n}\n' >> android/app/build.gradle
+          cat > $J/MainActivity.java <<'EOF'
+          package com.amir.alghaz;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.StartAppSDK;
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle state) {
+              registerPlugin(AdsPlugin.class);
+              StartAppSDK.setTestAdsEnabled(TEST_ADS);
+              StartAppSDK.initParams(this, "211701651").setReturnAdsEnabled(false).init();
+              StartAppAd.disableSplash();
+              super.onCreate(state);
+            }
+          }
+          EOF
+          cat > $J/AdsPlugin.java <<'EOF'
+          package com.amir.alghaz;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.startapp.sdk.adsbase.Ad;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener;
+          import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
+          import com.startapp.sdk.adsbase.adlisteners.VideoListener;
+          @CapacitorPlugin(name = "Ads")
+          public class AdsPlugin extends Plugin {
+            @PluginMethod
+            public void interstitial(PluginCall call) { show(call, false); }
+            @PluginMethod
+            public void rewarded(PluginCall call) { show(call, true); }
+            private void show(final PluginCall call, final boolean video) {
+              getActivity().runOnUiThread(new Runnable() { public void run() {
+                final StartAppAd ad = new StartAppAd(getActivity());
+                final boolean[] got = { false };
+                if (video) ad.setVideoListener(new VideoListener() { public void onVideoCompleted() { got[0] = true; } });
+                AdEventListener load = new AdEventListener() {
+                  public void onReceiveAd(Ad a) {
+                    ad.showAd(new AdDisplayListener() {
+                      public void adHidden(Ad x) { done(call, got[0]); }
+                      public void adDisplayed(Ad x) {}
+                      public void adClicked(Ad x) {}
+                      public void adNotDisplayed(Ad x) { done(call, false); }
+                    });
+                  }
+                  public void onFailedToReceiveAd(Ad a) { done(call, false); }
+                };
+                if (video) ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, load); else ad.loadAd(load);
+              }});
+            }
+            private void done(PluginCall call, boolean rewarded) {
+              JSObject r = new JSObject();
+              r.put("rewarded", rewarded);
+              call.resolve(r);
+            }
+          }
+          EOF
+          sed -i "s/TEST_ADS)/$TEST_ADS)/" $J/MainActivity.java
       - name: Icon and version
         run: |
           sudo apt-get update
