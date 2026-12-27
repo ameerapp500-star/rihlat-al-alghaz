@@ -482,7 +482,11 @@ function win(){
 }
 $("hintB").onclick=()=>hint();
 $("back").onclick=()=>$("play").hidden?map():island(cur);
-$("nextB").onclick=()=>at+1<GOV[cur][1]?open(at+1):map();
+// ===== الإعلانات (تشتغل داخل تطبيق أندرويد فقط) =====
+const Ads=window.Capacitor?.Plugins?.Ads;let passed=0;
+$("nextB").onclick=()=>{if(Ads&&++passed%3===0)Ads.interstitial().catch(()=>{});at+1<GOV[cur][1]?open(at+1):map()};
+if(Ads){const b=el("button","good","🎬 إعلان = 20 عملة");b.id="adB";$("hintB").after(b);
+ b.onclick=async()=>{b.disabled=true;say("دا يتحمل الإعلان...");try{const r=await Ads.rewarded();if(r.rewarded){coins+=20;save();say("عاشت ايدك، أخذت 20 عملة")}else say("ما كمل الإعلان أو ماكو إعلان هسة")}catch(e){say("ماكو إعلان هسة")}b.disabled=false}}
 // ===== المميزات الإضافية =====
 var X={name:"",mute:false,music:false,big:false,theme:0,themes:[0],combo:0,solved:0,clean:0,day:"",streak:0,gift:"",spin:"",riddle:"",task:{d:"",s:0,c:0,paid:false},gold:[],seen:false};
 try{Object.assign(X,JSON.parse(localStorage.getItem("extra"))||{})}catch(e){}
