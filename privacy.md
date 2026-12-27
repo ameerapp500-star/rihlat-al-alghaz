@@ -3,12 +3,12 @@
 
 لعبة "رحلة الألغاز" من تطوير أمير.
 
-- اللعبة ما تطلب إنشاء حساب، وما تجمع اسمك أو رقمك أو موقعك أو صورك أو جهات اتصالك.
-- تقدمك بالمراحل ونقودك وإعداداتك تنحفظ على جهازك فقط، وما توصلنا. تنمسح إذا مسحت بيانات التطبيق أو حذفته.
-- اللعبة تحمل الخطوط من Google Fonts عند توفر الإنترنت، وبهاي الحالة تستلم Google معلومات تقنية مثل عنوان IP حسب سياسة خصوصيتها: https://policies.google.com/privacy
-- الاهتزاز يستخدم فقط لمؤثرات اللعب.
-- ما بيها إعلانات حالياً. إذا أضفنا إعلانات، نحدث هاي السياسة.
+- اللعبة ما تطلب إنشاء حساب، والمطور ما يجمع اسمك أو رقمك أو صورك أو جهات اتصالك.
+- تقدمك ونقودك وإعداداتك تنحفظ على جهازك فقط.
+- اللعبة تعرض إعلانات عن طريق شركة Start.io. قد تجمع الشركة معرّف الإعلانات وعنوان IP ومعلومات الجهاز والشبكة والتطبيق والتفاعل مع الإعلانات، وقد تقدّر منطقتك التقريبية، وتستخدمها لعرض الإعلانات وقياسها. التفاصيل: https://www.start.io/policy/privacy-policy/
+- تكدر تحذف أو تغيّر معرّف الإعلانات من إعدادات أندرويد.
+- اللعبة تحمل الخطوط من Google Fonts: https://policies.google.com/privacy
 - للتواصل: ameerapp400@gmail.com
 
 ## Privacy Policy – Rehlat Al-Alghaz (com.amir.alghaz)
-The game requires no account and the developer collects no personal data. Progress and settings are stored only on your device. Fonts are loaded from Google Fonts, so Google may receive technical data such as your IP address. The app currently contains no ads; this policy will be updated if ads are added. Contact: ameerapp400@gmail.com
+The game requires no account, and the developer does not collect your name, phone number, photos or contacts. Progress and settings are stored only on your device. The game shows ads provided by Start.io, which may collect your advertising ID, IP address, device, network and app information and ad interactions, and may infer your approximate location, to serve and measure ads. See: https://www.start.io/policy/privacy-policy/ . You can reset or delete your advertising ID in Android settings. Fonts are loaded from Google Fonts. Contact: ameerapp400@gmail.com
