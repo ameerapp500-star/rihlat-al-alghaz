@@ -141,6 +141,9 @@ body[data-theme2="1"] #bg stop:nth-of-type(1){stop-color:#7a1f5c!important}body[
 body[data-theme2="2"] #bg stop:nth-of-type(1){stop-color:#0c3b2e!important}body[data-theme2="2"] #bg stop:nth-of-type(2){stop-color:#3f9a62!important}
 body[data-theme2="3"] #bg stop:nth-of-type(1){stop-color:#3a2503!important}body[data-theme2="3"] #bg stop:nth-of-type(2){stop-color:#c98f14!important}
 .flake{position:fixed;top:-30px;z-index:0;font-size:20px;opacity:.8;pointer-events:none;animation:fall 12s linear infinite}
+.grid button.c.sel{background:linear-gradient(#ff9ab8,#ff4a80);color:#fff;box-shadow:0 4px 0 #b02355}
+.lan{z-index:-1}
+.flake{animation-name:snow}@keyframes snow{to{transform:translateY(110vh)}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
@@ -161,7 +164,7 @@ body[data-theme2="3"] #bg stop:nth-of-type(1){stop-color:#3a2503!important}body[
 </svg>
 <main>
 <header id="top" hidden><button id="back" hidden>الخريطة</button><b id="title"></b><span id="coins"></span></header>
-<div id="start"><div class="logo"><span style="--i:0">ر</span><span style="--i:1">ح</span><span style="--i:2">ل</span><span style="--i:3">ة</span></div><div class="logo"><span style="--i:4">ا</span><span style="--i:5">ل</span><span style="--i:6">أ</span><span style="--i:7">ل</span><span style="--i:8">غ</span><span style="--i:9">ا</span><span style="--i:10">ز</span></div><div class="tag">19 محافظة · ألغاز وكلمات وأمثال</div><i class="moonshot"></i><span class="lan" style="left:6%;animation-delay:-1s">🏮</span><span class="lan" style="left:24%;animation-delay:-6s">🏮</span><span class="lan" style="left:72%;animation-delay:-3s">🏮</span><span class="lan" style="left:88%;animation-delay:-8s">🏮</span><span class="lan" style="left:50%;animation-delay:-4.5s">🏮</span><button id="go">ابدأ</button></div>
+<div id="start"><div class="logo"><span style="--i:0">ر</span><span style="--i:1">ح</span><span style="--i:2">ل</span><span style="--i:3">ة</span></div><div class="logo"><span style="--i:4">ا</span><span style="--i:5">ل</span><span style="--i:6">أ</span><span style="--i:7">ل</span><span style="--i:8">غ</span><span style="--i:9">ا</span><span style="--i:10">ز</span></div><i class="moonshot"></i><span class="lan" style="left:6%;animation-delay:-1s">🏮</span><span class="lan" style="left:24%;animation-delay:-6s">🏮</span><span class="lan" style="left:72%;animation-delay:-3s">🏮</span><span class="lan" style="left:88%;animation-delay:-8s">🏮</span><span class="lan" style="left:50%;animation-delay:-4.5s">🏮</span><button id="go">ابدأ</button></div>
 <div id="map" hidden></div>
 <div id="gov" hidden></div>
 <div id="play" hidden><div id="area"></div><p id="msg" aria-live="polite"></p><div id="bar"><button id="hintB">تلميح (10 عملات)</button><button id="nextB" class="act" hidden>المرحلة التالية</button></div></div>
@@ -299,15 +302,22 @@ function makeGrid(words,N=6){
  }
 }
 function search(L,A){
- const N=L.n||6,{g,paths}=makeGrid(L.w,N),c=el("div","clue","لگي أسماء الصور. اضغط أول حرف وآخر حرف");c.append(el("div","big",L.e));
+ const N=L.n||6,{g,paths}=makeGrid(L.w,N),c=el("div","clue","لگي أسماء الصور: اسحب على الكلمة، أو اضغط حروفها");c.append(el("div","big",L.e));
  const G=el("div","grid");G.style.gridTemplateColumns=`repeat(${N},minmax(0,48px))`;A.append(c,G);
- const done=new Set();let first=null;
+ const done=new Set();let sel=[],start=0,moved=false;
+ const paint=()=>[...G.children].forEach((t,k)=>t.classList.toggle("sel",sel.includes(k)));
  const found=i=>{done.add(i);paths[i].forEach(k=>G.children[k].classList.add("on"));say(`لگيت: ${L.w[i]}`);if(done.size===L.w.length)win()};
- g.forEach((ch,k)=>{const b=el("button","c",ch);b.onclick=()=>{
-  if(done.size===L.w.length)return;
-  if(first===null){first=k;b.classList.add("sel");return}
-  const i=paths.findIndex((p,n)=>!done.has(n)&&((p[0]===first&&p.at(-1)===k)||(p[0]===k&&p.at(-1)===first)));
-  G.children[first].classList.remove("sel");first=null;i<0?say("مو كلمة، جرب مرة ثانية"):found(i)};G.append(b)});
+ const line=(a,b)=>{const ar=a/N|0,ac=a%N,dr=(b/N|0)-ar,dc=b%N-ac,n=Math.max(Math.abs(dr),Math.abs(dc));if(!n||(dr&&dc&&Math.abs(dr)!==Math.abs(dc)))return null;return Array.from({length:n+1},(_,i)=>(ar+Math.sign(dr)*i)*N+ac+Math.sign(dc)*i)};
+ // الكلمة تنحسب بأي اتجاه وأي مكان تتكون بيه
+ const take=c=>{const w=c.map(k=>g[k]).join(""),r=[...w].reverse().join(""),i=L.w.findIndex((x,n)=>!done.has(n)&&(x===w||x===r));if(i<0)return false;paths[i]=c;sel=[];paint();found(i);return true};
+ const tap=k=>{if(done.size===L.w.length)return;if(!sel.length)sel=[k];else if(sel.includes(k))sel=[];else{const c=line(sel[0],k);if(c&&sel.every((x,i)=>c[i]===x)){if(take(c))return;if(sel.length===1&&c.length>2){sel=[];say("مو كلمة، جرب مرة ثانية")}else sel=c}else sel=[k]}paint()};
+ const over=k=>{if(k===start)return;const c=line(start,k);if(c){moved=true;sel=c;paint()}};
+ const up=()=>{if(!moved)return tap(start);if(!take(sel)){sel=[];paint();say("مو كلمة، جرب مرة ثانية")}};
+ G.style.touchAction="none";G.style.userSelect="none";
+ G.onpointermove=e=>{if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest("button.c");if(t&&t.parentNode===G)over([...G.children].indexOf(t))};
+ g.forEach((ch,k)=>{const b=el("button","c",ch);
+  b.onpointerdown=e=>{e.preventDefault();if(done.size===L.w.length)return;b.releasePointerCapture(e.pointerId);start=k;moved=false;drag={add:()=>{},submit:up,clear:()=>{sel=[];paint()}}};
+  b.onclick=e=>{if(e.detail===0)tap(k)};G.append(b)});
  hint=()=>{const i=paths.findIndex((_,n)=>!done.has(n));if(i>=0&&pay())found(i)};
 }
 function wheel(L,A){
@@ -319,11 +329,13 @@ function wheel(L,A){
  const check=()=>{draw();pos.forEach(p=>{if(p.cells.every(c=>shown.has(c)))found.add(p.w)});if(!over&&found.size===pos.length){over=true;win()}};
  const clear=()=>{typed.forEach(b=>b.classList.remove("sel"));typed=[];line.setAttribute("points","");cur.textContent=""};
  const add=b=>{if(typed.includes(b))return;typed.push(b);b.classList.add("sel");line.setAttribute("points",typed.map(t=>t.px+","+t.py).join(" "));cur.textContent=typed.map(t=>t.textContent).join("")};
- const submit=()=>{const w=cur.textContent,p=pos.find(p=>p.w===w);clear();if(over||w.length<2)return;if(!p)return say("مو من كلمات هاي المرحلة");if(found.has(w))return say("لگيتها قبل");found.add(w);p.cells.forEach(c=>shown.add(c));say("صح ✅");check()};
+ const submit=()=>{const w=cur.textContent,p=pos.find(p=>p.w===w);clear();if(over||w.length<2)return;if(!p)return say(DICT.includes(w)?"كلمة حلوة، بس ما بالمربعات":"مو من كلمات هاي المرحلة");if(found.has(w))return say("لگيتها قبل");found.add(w);p.cells.forEach(c=>shown.add(c));say("صح ✅");check()};
  const build=()=>{typed=[];cur.textContent="";Wh.innerHTML='<svg viewBox="0 0 100 100"><polyline/></svg>';line=Wh.querySelector("polyline");
   const chs=shuffle([...L.l]);chs.forEach((ch,i)=>{const b=el("button","",ch),a=i/chs.length*2*Math.PI;b.px=50+35*Math.sin(a);b.py=50-35*Math.cos(a);b.style.left=b.px+"%";b.style.top=b.py+"%";
-   b.onpointerdown=e=>{e.preventDefault();b.releasePointerCapture(e.pointerId);drag={add,submit,clear};add(b)};
-   b.onclick=e=>{if(e.detail===0){add(b);if(typed.length>1&&pos.some(p=>p.w===cur.textContent&&!found.has(p.w)))submit();else if(typed.length===chs.length)clear()}};Wh.append(b)})};
+   const press=()=>{if(typed.includes(b)){typed.at(-1)===b&&typed.length>1?submit():clear();return false}add(b);return true};
+   const tapped=()=>{const w=cur.textContent,open=pos.filter(p=>!found.has(p.w));if((open.some(p=>p.w===w)&&!open.some(p=>p.w!==w&&p.w.startsWith(w)))||typed.length===chs.length)submit()};
+   b.onpointerdown=e=>{e.preventDefault();b.releasePointerCapture(e.pointerId);if(!press())return;let moved=false;drag={add:x=>{if(x!==b)moved=true;add(x)},submit:()=>moved?submit():tapped(),clear}};
+   b.onclick=e=>{if(e.detail===0&&press())tapped()};Wh.append(b)})};
  mix.onclick=build;build();draw();
  hint=()=>{const k=[...g.keys()].find(c=>!shown.has(c));if(k&&pay()){shown.add(k);check()}};
 }
