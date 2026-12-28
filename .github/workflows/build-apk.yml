@@ -40,11 +40,12 @@ jobs:
           import com.startapp.sdk.adsbase.StartAppAd;
           import com.startapp.sdk.adsbase.StartAppSDK;
           public class MainActivity extends BridgeActivity {
+            public static final boolean TEST = TEST_FLAG;
             @Override
             public void onCreate(Bundle state) {
               registerPlugin(AdsPlugin.class);
-              StartAppSDK.setTestAdsEnabled(TEST_ADS);
-              StartAppSDK.initParams(this, "211701651").setReturnAdsEnabled(false).init();
+              StartAppSDK.setTestAdsEnabled(TEST);
+              StartAppSDK.initParams(this, TEST ? "205489527" : "211701651").setReturnAdsEnabled(false).init();
               StartAppAd.disableSplash();
               super.onCreate(state);
             }
@@ -70,22 +71,27 @@ jobs:
             public void rewarded(PluginCall call) { show(call, true); }
             private void show(final PluginCall call, final boolean video) {
               getActivity().runOnUiThread(new Runnable() { public void run() {
+                why("loading...");
                 final StartAppAd ad = new StartAppAd(getActivity());
                 final boolean[] got = { false };
                 if (video) ad.setVideoListener(new VideoListener() { public void onVideoCompleted() { got[0] = true; } });
                 AdEventListener load = new AdEventListener() {
                   public void onReceiveAd(Ad a) {
+                    why("ready");
                     ad.showAd(new AdDisplayListener() {
                       public void adHidden(Ad x) { done(call, got[0]); }
                       public void adDisplayed(Ad x) {}
                       public void adClicked(Ad x) {}
-                      public void adNotDisplayed(Ad x) { done(call, false); }
+                      public void adNotDisplayed(Ad x) { why("not displayed"); done(call, false); }
                     });
                   }
-                  public void onFailedToReceiveAd(Ad a) { done(call, false); }
+                  public void onFailedToReceiveAd(Ad a) { why(a == null ? "no details" : a.getErrorMessage()); done(call, false); }
                 };
                 if (video) ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, load); else ad.loadAd(load);
               }});
+            }
+            private void why(String reason) {
+              if (MainActivity.TEST) android.widget.Toast.makeText(getActivity(), "Ad: " + reason, android.widget.Toast.LENGTH_LONG).show();
             }
             private void done(PluginCall call, boolean rewarded) {
               JSObject r = new JSObject();
@@ -94,7 +100,7 @@ jobs:
             }
           }
           EOF
-          sed -i "s/TEST_ADS)/$TEST_ADS)/" $J/MainActivity.java
+          sed -i "s/TEST_FLAG/$TEST_ADS/" $J/MainActivity.java
       - name: Icon and version
         run: |
           sudo apt-get update
