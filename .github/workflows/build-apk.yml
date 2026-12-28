@@ -45,7 +45,7 @@ jobs:
             public void onCreate(Bundle state) {
               registerPlugin(AdsPlugin.class);
               StartAppSDK.setTestAdsEnabled(TEST);
-              StartAppSDK.initParams(this, TEST ? "205489527" : "211701651").setReturnAdsEnabled(false).init();
+              StartAppSDK.initParams(this, "211701651").setReturnAdsEnabled(false).init();
               StartAppAd.disableSplash();
               super.onCreate(state);
             }
@@ -93,8 +93,35 @@ jobs:
             private void why(String reason) {
               if (MainActivity.TEST) android.widget.Toast.makeText(getActivity(), "Ad: " + reason, android.widget.Toast.LENGTH_LONG).show();
             }
-            private void full(String reason) {
-              if (MainActivity.TEST) new android.app.AlertDialog.Builder(getActivity()).setTitle("Ad error").setMessage(reason).setPositiveButton("OK", null).show();
+            private void full(final String reason) {
+              if (!MainActivity.TEST) return;
+              new Thread(new Runnable() { public void run() {
+                StringBuilder sb = new StringBuilder("ERROR: " + reason);
+                sb.append("\n\nNET: ");
+                try {
+                  java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://sdk-exchange.startappservice.com/1.5/gethtmlad").openConnection();
+                  c.setConnectTimeout(15000);
+                  c.setReadTimeout(15000);
+                  sb.append("HTTP ").append(c.getResponseCode());
+                  c.disconnect();
+                } catch (Exception e) { sb.append(e.toString()); }
+                sb.append("\n\nLOG:");
+                try {
+                  java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(Runtime.getRuntime().exec("logcat -d -t 600").getInputStream()));
+                  java.util.ArrayList<String> keep = new java.util.ArrayList<String>();
+                  String line;
+                  while ((line = r.readLine()) != null) {
+                    String l = line.toLowerCase(java.util.Locale.US);
+                    if (l.contains("startapp") || l.contains("start.io") || l.contains("exception") || l.contains("fill"))
+                      keep.add(line.substring(Math.min(line.length(), 31)));
+                  }
+                  for (int i = keep.size() - 1; i >= Math.max(0, keep.size() - 15); i--) sb.append("\n- ").append(keep.get(i));
+                } catch (Exception e) { sb.append(e.toString()); }
+                final String text = sb.toString();
+                getActivity().runOnUiThread(new Runnable() { public void run() {
+                  new android.app.AlertDialog.Builder(getActivity()).setTitle("Ad error").setMessage(text).setPositiveButton("OK", null).show();
+                }});
+              }}).start();
             }
             private void done(PluginCall call, boolean rewarded) {
               JSObject r = new JSObject();
