@@ -85,13 +85,16 @@ jobs:
                       public void adNotDisplayed(Ad x) { why("not displayed"); done(call, false); }
                     });
                   }
-                  public void onFailedToReceiveAd(Ad a) { why(a == null ? "no details" : a.getErrorMessage()); done(call, false); }
+                  public void onFailedToReceiveAd(Ad a) { full(a == null ? "no details" : String.valueOf(a.getErrorMessage())); done(call, false); }
                 };
                 if (video) ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, load); else ad.loadAd(load);
               }});
             }
             private void why(String reason) {
               if (MainActivity.TEST) android.widget.Toast.makeText(getActivity(), "Ad: " + reason, android.widget.Toast.LENGTH_LONG).show();
+            }
+            private void full(String reason) {
+              if (MainActivity.TEST) new android.app.AlertDialog.Builder(getActivity()).setTitle("Ad error").setMessage(reason).setPositiveButton("OK", null).show();
             }
             private void done(PluginCall call, boolean rewarded) {
               JSObject r = new JSObject();
