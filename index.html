@@ -708,6 +708,10 @@ $("go").onclick=()=>{$("top").hidden=false;[523,659,784].forEach((f,i)=>beep(f,i
 #isle.isl2 .lv.bossn{width:12%;font-size:22px;background:linear-gradient(#ff9ab8,#d6336c);box-shadow:0 4px 0 #8e1f49,0 7px 8px #0006}
 #isle.isl2 .lv.bossn.done{background:linear-gradient(#ffe68a,#ffab1a);box-shadow:0 4px 0 #a85500}
 #isle.isl2 .walker svg{width:34px;height:43px}#isle.isl2 .walker{translate:-50% -60%}
+.tip{background:#fff8e6;color:#3a1d5c;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;text-align:center;border:3px solid var(--gold)}
+#sheet textarea{width:100%;height:70px;border-radius:12px;padding:8px;direction:ltr;font-size:12px;box-sizing:border-box}
+.menu.more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.menu.more small{display:block;font-size:12px}
+.cert{background:#fff8e6;color:#3a1d5c;border:8px double #c58a47;border-radius:16px;padding:14px;text-align:center}.cert b{font-size:22px}.cert h3{font-size:28px;margin:4px 0;color:#a3451f}
 </style>
 <script>
 // ===== الإصدار 2: ميزات جديدة =====
@@ -1148,7 +1152,7 @@ map=()=>{mapS();const P=$("path");if(!P)return;const W=P.clientWidth,H=parseFloa
   if(i===now){const j=el("div","walker");j.innerHTML=jay();j.style.left=parseFloat(pin.style.left)+(parseFloat(pin.style.left)>50?-20:20)+"%";j.style.top=pin.style.top;P.append(j)}});
 };
 // ===== خريطة المحافظة (الجزيرة) =====
-const IP=[[766,800],[640,855],[500,815],[440,725],[540,665],[680,640],[690,565],[560,540],[440,560],[340,625],[215,560],[165,470],[270,420],[370,350],[350,265],[250,235],[340,165],[480,145],[620,185],[600,265],[440,285]];
+const IP=[[766,800],[640,855],[500,815],[440,725],[540,665],[680,640],[690,565],[560,540],[440,560],[340,625],[215,560],[165,470],[270,420],[370,350],[285,285],[290,195],[410,140],[545,165],[650,245]];
 // توزيع m مرحلة بالتساوي على طول الطريق
 function spread(m){const L=[0];for(let i=1;i<IP.length;i++)L[i]=L[i-1]+Math.hypot(IP[i][0]-IP[i-1][0],IP[i][1]-IP[i-1][1]);const T=L.at(-1);
  return Array.from({length:m},(_,k)=>{const d=m===1?0:T*k/(m-1);let i=1;while(i<IP.length-1&&L[i]<d)i++;const f=(d-L[i-1])/(L[i]-L[i-1]);return[IP[i-1][0]+(IP[i][0]-IP[i-1][0])*f,IP[i-1][1]+(IP[i][1]-IP[i-1][1])*f]})}
@@ -1177,6 +1181,39 @@ island=i=>{islandC(i);const [name,n,mark]=GOV[i],st=prog[i]||[];
   box.append(top,mt,Q);
   if(n>24){const t=el("button","pager",pg?"◀ المراحل الأولى":`المراحل 25 - ${n} ▶`);t.onclick=()=>render(1-pg);box.append(t)}};
  render(st.length>=24&&n>24?1:0)};
+// ===== 5: موازنة العملات =====
+const winT=win;
+win=()=>{const first=at===done(cur);winT();if(first&&coins<30){coins+=5;save();setTimeout(()=>cheer("عملاتك گلّت، هاي 5 مني"),1200)}};
+// ===== 4: شرح لأول مرة لكل نوع مرحلة =====
+const TIPS={wheel:"اسحب على الحروف حتى تكوّن الكلمات المطلوبة.",emoji:"الصور تحچي مثل عراقي. رتّب الكلمات بالتسلسل.",search:"لگي أسماء الصور بين الحروف. 🧊 يذوب من تلگي كلمة ثانية، و💣 فكّها قبل لا تخلص محاولاتها.",riddle:"اقرا الحزورة واختار الجواب، أو رتّب حروفه.",loc:"سؤال عن محافظتك الحالية، اختار الجواب.",odd:"ثلاثة من نفس النوع، وواحد دخيل. اختاره.",tf:"اقرا الجملة وگرر: صح لو غلط.",match:"اضغط المعلم أول، وبعدين محافظته.",fill:"أكو كلمة ناقصة من المثل، اختارها.",word:"كلمة عراقية، اختار معناها."};
+const openT=open;
+open=k=>{openT(k);const kd=stage(before(cur)+k).kd||"loc";X.tips=X.tips||[];if(X.tips.includes(kd)||!TIPS[kd])return;
+ const box=el("div","tip"),b=el("button","good","فهمت 👍");box.append(el("span","",`🫖 ${TIPS[kd]}`),b);b.onclick=()=>{X.tips.push(kd);keep();box.remove()};$("area").prepend(box)};
+// ===== 8: رمز حفظ التقدم =====
+const KEYS=["prog2","coins","extra"];
+const backup=()=>sheet("💾 حفظ التقدم",B=>{keep();const data={};KEYS.forEach(k=>data[k]=localStorage.getItem(k));
+ const code="RG1."+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+ const out=el("textarea");out.readOnly=true;out.value=code;const cp=el("button","good","📋 انسخ الرمز");cp.onclick=()=>{out.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}cp.textContent=ok?"انتسخ ✓":"اضغط مطوّل على الرمز وانسخه"};
+ const wa=el("button","","📲 دزه لنفسك بالواتساب");wa.onclick=()=>share(code);
+ const inp=el("textarea");inp.placeholder="عندك رمز؟ الصقه هنا";const rs=el("button","","↩️ رجّع تقدمي"),m=el("p");let sure=false;
+ rs.onclick=()=>{let d;try{const t=inp.value.trim();if(!t.startsWith("RG1."))throw 0;d=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));JSON.parse(d.prog2);JSON.parse(d.extra||"{}")}catch(e){m.textContent="الرمز غلط أو ناقص";return}
+  if(!sure){sure=true;m.textContent="راح يتبدل تقدمك الحالي بتقدم الرمز. اضغط مرة ثانية للتأكيد.";return}
+  KEYS.forEach(k=>d[k]!=null&&localStorage.setItem(k,d[k]));location.reload()};
+ B.append(el("p","","احفظ هذا الرمز، وإذا بدّلت موبايلك ترجّع تقدمك بيه."),out,cp,wa,inp,rs,m)});
+// ===== 27: شهادة ختم العراق =====
+const certificate=()=>sheet("🎓 شهادة ختم العراق",B=>{const n=GOV.filter((g,i)=>done(i)>=g[1]).length;
+ if(n<GOV.length){B.append(el("div","wheelL","🔒"),el("p","",`تنفتح من تخلص المحافظات كلها. خلصت ${n} من ${GOV.length}.`));return}
+ const stars=Object.values(prog).flat().reduce((a,b)=>a+(b||0),0),c=el("div","cert"),h=el("div","hero2");h.innerHTML=jay();
+ const who=el("h3","",X.name||"الرحّال"),inp=el("input");inp.placeholder="اكتب اسمك للشهادة";inp.value=X.name||"";inp.oninput=()=>{X.name=inp.value.slice(0,24);who.textContent=X.name||"الرحّال";keep()};
+ c.append(el("b","","شهادة ختم العراق 🇮🇶"),h,el("p","","يشهد الجايچي أن"),who,el("p","",`زار المحافظات الـ19 وحلّ ${before(GOV.length)} مرحلة، وجمع ${stars} نجمة`),el("small","",new Date().toLocaleDateString("ar-IQ")));
+ B.append(c,inp,el("p","","خذ لقطة شاشة وشاركها ويه أصحابك."))});
+// ===== 1: ترتيب الشاشة الرئيسية =====
+const mapT=map;
+map=()=>{mapT();const bar=$("map").querySelector(".menu");const all=[...bar.children];
+ const main=["لغز اليوم","هدايا","المهام"],top=all.filter(b=>main.some(t=>b.textContent.includes(t))),rest=all.filter(b=>!top.includes(b));
+ const mk=(ic,t,f)=>{const b=el("button","",ic);b.append(el("small","",t));b.onclick=f;return b};
+ const more=mk("☰","المزيد",()=>sheet("المزيد",B=>{const g=el("div","menu more");g.append(...rest,mk("💾","حفظ التقدم",backup),mk("🎓","شهادتي",certificate));B.append(g)}));
+ bar.replaceChildren(...top,more)};
 window.__t={stage:n=>stage(n),PROV,RID,CNT,ORD,TF,WORDS,MEAN,kindOf,open:(g,k)=>{cur=g;open(k)},win:()=>win()};
 })();
 </script>
