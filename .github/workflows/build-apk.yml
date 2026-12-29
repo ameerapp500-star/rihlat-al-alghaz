@@ -26,7 +26,7 @@ jobs:
       - name: Ads (Start.io)
         env:
           # true = إعلانات تجريبية للفحص. قبل النشر بالمتجر خليها false
-          TEST_ADS: "true"
+          TEST_ADS: "false"
         run: |
           M=android/app/src/main/AndroidManifest.xml
           J=android/app/src/main/java/com/amir/alghaz
@@ -131,7 +131,7 @@ jobs:
               convert icon.png -resize ${d#*:}x${d#*:} $RES/mipmap-${d%:*}/$n.png
             done
           done
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.1\"/" android/app/build.gradle
       - name: Build and sign
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
