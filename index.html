@@ -712,6 +712,10 @@ $("go").onclick=()=>{$("top").hidden=false;[523,659,784].forEach((f,i)=>beep(f,i
 #sheet textarea{width:100%;height:70px;border-radius:12px;padding:8px;direction:ltr;font-size:12px;box-sizing:border-box}
 .menu.more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.menu.more small{display:block;font-size:12px}
 .cert{background:#fff8e6;color:#3a1d5c;border:8px double #c58a47;border-radius:16px;padding:14px;text-align:center}.cert b{font-size:22px}.cert h3{font-size:28px;margin:4px 0;color:#a3451f}
+#map .arab{background:linear-gradient(#7ff0e2,#14b3a3);color:#06343a;box-shadow:0 5px 0 #08706c}
+.lands{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.lands .land{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:15px}
+.lands .fl{font-size:30px}.lands small{font-size:11px}.lands .open{background:linear-gradient(#ffe68a,#ffab1a);box-shadow:0 5px 0 #a85500}
+.lands .full{background:linear-gradient(#8ff06a,#27a83c);color:#fff;box-shadow:0 5px 0 #14702a}.lands .soon{opacity:.4}
 </style>
 <script>
 // ===== الإصدار 2: ميزات جديدة =====
@@ -1161,7 +1165,7 @@ function monument(i){ // منصة صخرية مجسمة للمعلم
  return e(600,478,150,52,"#0005")+PA("M452 428Q455 492 592 500Q730 492 732 428Z","#8f6436")+PA("M452 428Q455 480 592 488Q730 480 732 428Z","#c99a5c")
   +PA("M478 460v20M520 474v22M575 480v20M640 478v20M690 466v20","none",'stroke="#7a4b22" stroke-width="5" stroke-linecap="round" opacity=".6"')
   +e(592,426,140,66,"#e9cf8e",'stroke="#fff0c4" stroke-width="6"')+e(592,424,116,50,"#9cc257")
-  +`<clipPath id="mc"><path d="M430 190H754V424C754 462 682 484 592 484S430 462 430 424Z"/></clipPath><g clip-path="url(#mc)"><g transform="translate(442 232) scale(1.5)">${LOOK[i][3]()}</g></g>`+palm(470,462,.95)+palm(718,455,.8)}
+  +`<clipPath id="mc"><path d="M430 190H754V424C754 462 682 484 592 484S430 462 430 424Z"/></clipPath><g clip-path="url(#mc)"><g transform="translate(442 232) scale(1.5)">${(typeof i==="function"?i:LOOK[i][3])()}</g></g>`+palm(470,462,.95)+palm(718,455,.8)}
 const islandC=island;
 island=i=>{islandC(i);const [name,n,mark]=GOV[i],st=prog[i]||[];
  const render=pg=>{const Q=el("div");Q.id="isle";Q.className="art isl2";const g=el("img");g.src=i===5?ART[5].src:PLAIN;g.alt="خريطة "+name;g.onload=()=>Q.querySelector(".now")?.scrollIntoView({block:"center"});Q.append(g);
@@ -1214,6 +1218,161 @@ map=()=>{mapT();const bar=$("map").querySelector(".menu");const all=[...bar.chil
  const mk=(ic,t,f)=>{const b=el("button","",ic);b.append(el("small","",t));b.onclick=f;return b};
  const more=mk("☰","المزيد",()=>sheet("المزيد",B=>{const g=el("div","menu more");g.append(...rest,mk("💾","حفظ التقدم",backup),mk("🎓","شهادتي",certificate));B.append(g)}));
  bar.replaceChildren(...top,more)};
+// ===== الدول العربية: تنفتح بعد ختم العراق =====
+// كل مدينة: [الاسم، المعلم، رسم المعلم (200×150 أرضه 150)، 4 أسئلة [سؤال، جواب، 3 غلط]، كلمتين للتركيب [سؤال، جواب]، معلومة]
+const Q=s=>s.trim().split("\n").map(l=>l.split("|"));
+const pyr=(x,w,h)=>PA(`M${x-w} 150L${x} ${150-h}L${x+w} 150Z`,"#e3b765")+PA(`M${x} ${150-h}L${x+w} 150H${x+w*.25}Z`,"#b98a45");
+const cols=(xs,y,h,c="#e2b97a")=>xs.map(x=>BX(x,y,11,h,c)+BX(x-3,y-6,17,7,"#f0d29a")+BX(x-2,y+h-4,15,5,"#c89a5a")+PA(`M${x+4} ${y+3}v${h-9}`,"none",'stroke="#0002" stroke-width="2"')).join("");
+const C=[
+["السعودية","🇸🇦",["#2c78b5","#ffdfa8","#d2a35f"],[
+ ["الرياض","برج المملكة",()=>PA("M72 150L80 25Q82 8 92 8Q84 45 100 62Q116 45 108 8Q118 8 120 25L128 150Z","#5d8fc4")+PA("M81 22Q100 34 119 22","none",'stroke="#cfe8ff" stroke-width="5"')+[75,95,115,132].map(y=>PA(`M78 ${y}h44`,"none",'stroke="#fff6" stroke-width="2"')).join("")+BX(28,122,32,28,"#d9a35f")+BX(142,114,34,36,"#c58a47")+palm(15,150,.6)+palm(188,150,.6),
+  "شنو عاصمة السعودية؟|الرياض|جدة|الدمام|أبها\nالحصن القديم اللي استعاد منه الملك عبدالعزيز الرياض؟|المصمك|مارد|تاروت|الأخيضر\nوين يقع حي الطريف التراثي المسجل باليونسكو؟|الدرعية|العلا|الطائف|ينبع\nشنو عملة السعودية؟|الريال|الدينار|الدرهم|الجنيه",
+  "برج الرياض المشهور بالفتحة من فوگ: برج ...؟|المملكة\nأشهر أكلة سعودية من تمن ولحم وبهارات؟|الكبسة","برج المملكة بيه فتحة كبيرة وفوگها جسر للزوار."],
+ ["جدة","نافورة الملك فهد",()=>water+PA("M100 132Q92 70 96 12Q104 4 108 16Q122 55 138 100Q118 60 106 45Q112 90 108 132Z","#e8f6ff")+PA("M100 132Q96 75 100 20","none",'stroke="#fff" stroke-width="4"')+BX(85,126,32,10,"#c9b79a",3)+bricks(16,96,34,36,"#f0e0c0")+bricks(160,88,28,44,"#e8d0a8")+[[24,104],[24,118],[168,98],[168,114]].map(([x,y])=>BX(x,y,14,9,"#7a4b22")).join(""),
+  "على يا بحر تقع جدة؟|الأحمر|المتوسط|الأسود|العرب\nشنو اسم الحي القديم بجدة المسجل باليونسكو؟|البلد|الطريف|المنشية|السيف\nالشبابيك الخشبية المنقوشة ببيوت جدة القديمة؟|الرواشين|الشناشيل|المشربيات الحديد|الطاقات\nنافورة جدة المشهورة باسم يا ملك؟|فهد|فيصل|سعود|خالد",
+  "يسمونها عروس البحر الأحمر؟|جدة\nبيوت جدة القديمة انبنت من حجر البحر، من شنو بالضبط؟|المرجان","نافورة الملك فهد من أعلى نوافير العالم."],
+ ["العلا","قصر الفريد",()=>PA("M0 150L22 92L50 108L60 150Z","#c9784a")+PA("M140 150L158 86L182 98L200 150Z","#b96a40")+PA("M62 150Q54 62 76 42Q100 28 126 44Q146 70 138 150Z","#d9935a")+BX(78,66,44,84,"#e8ae74")+PA("M82 70l8-10h4l4 10M102 70l4-10h4l8 10","#c07a48")+[80,91,103,114].map(x=>BX(x,82,6,68,"#c98855")).join("")+BX(93,118,14,32,"#4a2410"),
+  "منو نحت مقابر الحِجر بالعلا؟|الأنباط|السومريين|الفراعنة|الإغريق\nأول موقع سعودي تسجل باليونسكو، بالعلا؟|الحجر|المصمك|الدرعية|البلد\nأشهر مقبرة منحوتة بصخرة وحدها بالعلا؟|قصر الفريد|قصر المصمك|قصر الأخيضر|قصر الحمراء\nالصخرة المشهورة بالعلا تشبه شنو؟|الفيل|الأسد|الحصان|النسر",
+  "شنو تشتهر بيه مزارع العلا من النخل؟|التمر\nأرض خضرا بيها ماي وسط الصحرا، شنو اسمها؟|الواحة","مدائن صالح (الحِجر) بيها أكثر من مية مقبرة منحوتة."],
+ ["أبها","قرية رجال ألمع",()=>PA("M0 150L45 62L90 150Z","#5f8f5a")+PA("M95 150L155 45L200 150Z","#4d7a50")+[[42,92,30],[74,66,30],[106,80,28],[136,100,28]].map(([x,y,w])=>bricks(x,y,w,150-y,"#8f6a52")+BX(x-2,y-5,w+4,6,"#fff")+[0,1].map(r=>[0,1].map(c=>BX(x+5+c*13,y+10+r*18,8,10,["#e8b53a","#c0392b","#2f8fd8","#2f9e56"][r*2+c])).join("")).join("")).join(""),
+  "أبها مركز يا منطقة؟|عسير|تبوك|نجران|القصيم\nقرية تراثية حجرية ملونة قرب أبها؟|رجال ألمع|ذي عين|أشيقر|الديرة\nالزخرفة الملونة اللي ترسمها نساء عسير؟|القط العسيري|السدو|الخوص|الحنة\nشلون جو أبها بالصيف مقارنة بالرياض؟|أبرد بهواي|أحر|نفس الشي|أجف",
+  "متنزه جبلي مشهور بأبها يبدي بالسين؟|السودة\nالعربة المعلگة اللي تنقلك بين الجبال؟|التلفريك","أبها من أشهر مصايف السعودية لأنها مرتفعة."]]],
+["الأردن","🇯🇴",["#3a7bd5","#ffe0b0","#c99a55"],[
+ ["عمّان","المدرج الروماني",()=>PA("M8 150Q12 52 100 52T192 150Z","#c99a5c")+[0,1,2,3,4,5].map(k=>PA(`M${22+k*11} 150Q${30+k*10} ${64+k*13} 100 ${64+k*13}T${178-k*11} 150`,"none",`stroke="${k%2?"#a8763f":"#f0d29a"}" stroke-width="5"`)).join("")+PA("M70 150q4-18 30-18t30 18Z","#e8c48c")+[62,100,138].map(x=>PA(`M${x-5} 150v-9q5-8 10 0v9Z`,"#5a2d0c")).join("")+palm(12,150,.55),
+  "شنو عاصمة الأردن؟|عمّان|العقبة|إربد|الزرقاء\nمنو بنى المدرج الكبير وسط عمّان؟|الرومان|العثمانيين|الأنباط|الفرس\nشنو اسم عمّان أيام اليونان والرومان؟|فيلادلفيا|جراسا|تدمر|بابل\nالجبل اللي عليه آثار عمّان القديمة؟|جبل القلعة|جبل أزمر|جبل أحد|جبل طارق",
+  "أكلة الأردن الوطنية: لحم ولبن جميد وتمن؟|المنسف\nعملة الأردن؟|الدينار","المدرج الروماني بعمّان يتسع لآلاف المتفرجين."],
+ ["البتراء","خزنة البتراء",()=>PA("M0 150V20Q25 8 48 24L44 150Z","#b0563f")+PA("M200 150V14Q170 6 152 26L156 150Z","#a34c38")+BX(46,18,108,132,"#d9785c")+cols([55,75,115,135],90,60,"#eda080")+PA("M50 84L100 62L150 84Z","#eda080")+BX(52,44,30,30,"#e89070")+BX(118,44,30,30,"#e89070")+BX(88,38,24,36,"#f0a888")+PA("M84 38Q100 10 116 38Z","#eda080")+BX(90,108,20,42,"#4a1c10"),
+  "شنو لون صخر البتراء اللي انعرفت بيه؟|الوردي|الأبيض|الأسود|الأخضر\nالممر الصخري الضيق اللي يوصلك للبتراء؟|السيق|الوادي|الدرب|النفق\nأشهر واجهة منحوتة بالبتراء؟|الخزنة|المسلة|القلعة|الزقورة\nسنة اختيار البتراء من عجائب الدنيا الجديدة؟|2007|1990|2015|1975",
+  "القوم اللي نحتوا البتراء؟|الأنباط\nالمبنى الكبير المنحوت فوگ الجبل بالبتراء اسمه؟|الدير","البتراء من التراث العالمي لليونسكو."],
+ ["العقبة","قلعة العقبة",()=>water+fort("#c99a5c")+BX(99,6,3,46,"#ddd")+BX(102,7,36,8,"#111")+BX(102,15,36,8,"#fff")+BX(102,23,36,8,"#17823b")+PA("M102 7L120 19L102 31Z","#d21f2b")+palm(14,134,.7)+palm(188,134,.7),
+  "العقبة تطل على يا بحر؟|الأحمر|الميت|المتوسط|قزوين\nشنو يحب يشوف الغواصين بمي العقبة؟|الشعاب المرجانية|التماسيح|البطاريق|الأهوار\nوادي رملي أحمر مشهور قريب من العقبة؟|وادي رم|وادي السلام|وادي حنيفة|وادي الملوك\nوادي رم يسمونه هم وادي ...؟|القمر|الشمس|النجوم|الذهب",
+  "منفذ الأردن البحري الوحيد؟|العقبة\nالنزول جوه الماي حتى تشوف السمچ؟|الغوص","وادي رم تصورت بيه أفلام عالمية."],
+ ["جرش","أعمدة جرش",()=>BX(14,140,172,10,"#b9824a")+cols([24,52,80,110,138,166],52,88)+BX(20,36,68,12,"#e8c48c")+BX(134,36,50,12,"#e8c48c")+PA("M92 140v-18q8-12 16 0v18Z","#8f6436"),
+  "شنو الاسم القديم لمدينة جرش؟|جراسا|فيلادلفيا|طيبة|أور\nشارع جرش الأثري مشهور على جانبيه بـ...؟|الأعمدة|النخيل|النوافير|المسلات\nجرش تقع بأي جهة من عمّان؟|الشمال|الجنوب|الشرق|الجنوب الشرقي\nالقوس الكبير بمدخل جرش باسم يا امبراطور؟|هادريان|الإسكندر|نبوخذنصر|كسرى",
+  "ساحة جرش المشهورة، شلون شكلها؟|بيضوية\nالشجرة المباركة المنتشرة بجرش؟|الزيتون","بجرش يصير مهرجان ثقافي مشهور كل صيف."]]],
+["مصر","🇪🇬",["#2f6fb5","#ffd9a0","#d2a35f"],[
+ ["القاهرة","أهرامات الجيزة",()=>pyr(70,62,108)+pyr(132,46,80)+pyr(176,24,42)+PA("M14 150v-10h28v-20q2-16 16-15q14 1 13 15l-4 9v21Z","#c99a55")+PA("M42 118q14-22 30 0l-5 2q-10-10-20 0Z","#8f6a2f")+CR(176,26,13,"#ffe9a8")+palm(192,150,.5),
+  "يا نهر يمر بالقاهرة؟|النيل|الفرات|الأردن|دجلة\nأهرامات مصر المشهورة بيا منطقة؟|الجيزة|الأقصر|أسوان|طنطا\nتمثال بجسم أسد وراس إنسان؟|أبو الهول|الثور المجنح|أسد بابل|أبو سمبل\nالسوق التاريخي المشهور بالقاهرة؟|خان الخليلي|سوق الشورجة|سوق الحميدية|سوق المباركية",
+  "أكلة مصرية من تمن وعدس ومعكرونة؟|الكشري\nالبنايات العملاقة المدببة مال الفراعنة؟|الأهرام","الهرم الأكبر هو الباقي من عجائب الدنيا السبع القديمة."],
+ ["الإسكندرية","قلعة قايتباي",()=>water+bricks(30,98,140,36,"#e8d0a0")+[30,52,74,96,118,140,158].map(x=>BX(x,90,12,10,"#e8d0a0")).join("")+bricks(68,56,64,44,"#f0dab0")+[68,88,108,122].map(x=>BX(x,48,10,10,"#f0dab0")).join("")+[36,164].map(x=>bricks(x-11,72,22,28,"#dcc090")+PA(`M${x-13} 72q13-16 26 0Z`,"#c9a86a")).join("")+[84,100,116].map(x=>BX(x-4,72,8,14,"#5a2d0c",4)).join(""),
+  "منو أسس مدينة الإسكندرية؟|الإسكندر|رمسيس|صلاح الدين|كليوباترا\nالإسكندرية على يا بحر؟|المتوسط|الأحمر|الميت|العرب\nالقلعة اللي انبنت مكان المنارة القديمة؟|قايتباي|صلاح الدين|المصمك|العقبة\nعجيبة قديمة چانت بالإسكندرية تدل السفن؟|المنارة|الأهرام|الجنائن المعلقة|التمثال العملاق",
+  "البناء الحديث المشهور للكتب بالإسكندرية؟|المكتبة\nعملة مصر؟|الجنيه","يسمونها عروس البحر المتوسط."],
+ ["الأقصر","معبد الكرنك",()=>BX(10,140,180,10,"#b9824a")+cols([46,66,86,106],58,82,"#d9a764")+BX(40,42,84,12,"#e8bc78")+PA("M138 140L144 34L151 22L158 34L164 140Z","#e0ad68")+PA("M151 44v84","none",'stroke="#8f6436" stroke-width="4" stroke-dasharray="5 6"')+PA("M8 140L12 66h24l4 74Z","#c99052")+PA("M168 140l3-60h20l3 60Z","#c99052")+palm(195,150,.55),
+  "شنو اسم الأقصر القديم؟|طيبة|ممفيس|بابل|جراسا\nالمعبد الضخم المشهور بغابة الأعمدة بالأقصر؟|الكرنك|فيلة|أبو سمبل|الخزنة\nوين دفنوا هواي من ملوك الفراعنة؟|وادي الملوك|وادي رم|وادي السلام|وادي حنيفة\nالملك اللي انلگى قبره سنة 1922؟|توت عنخ آمون|خوفو|رمسيس|أخناتون",
+  "حكام مصر القديمة شنو يسمونهم؟|الفراعنة\nعمود حجري طويل راسه مدبب؟|مسلة","الأقصر بيها نسبة كبيرة من آثار مصر القديمة."],
+ ["أسوان","معبد أبو سمبل",()=>water+PA("M6 134Q20 14 100 14T194 134Z","#d9a764")+[34,66,134,166].map(x=>BX(x-11,70,22,64,"#e8bc78")+CR(x,60,11,"#e8bc78")+PA(`M${x-15} 74L${x-9} 48Q${x} 40 ${x+9} 48L${x+15} 74l-9-10q-6 6-12 0Z`,"#c58a47")+BX(x-11,100,22,7,"#c99052")+BX(x-2,108,4,26,"#a86f35")).join("")+BX(88,84,24,50,"#4a2410")+BX(84,76,32,8,"#c58a47"),
+  "شنو السد العملاق بأسوان؟|السد العالي|سد الموصل|سد مأرب|سد الكوت\nمعبدين منحوتين بالجبل ونقلوهم من مكانهم بالستينات؟|أبو سمبل|الكرنك|الأقصر|إدفو\nمعبد مشهور على جزيرة بأسوان؟|فيلة|الكرنك|الدير|الخزنة\nأهل أسوان المعروفين بثقافتهم وبيوتهم الملونة؟|النوبيين|الأمازيغ|الأنباط|الأكراد",
+  "المركب الشراعي الصغير على النيل؟|الفلوكة\nالملك اللي بنى معبد أبو سمبل: ... الثاني؟|رمسيس","معبد أبو سمبل انتقل قطعة قطعة حتى ما يغرگ."]]],
+["الإمارات","🇦🇪",["#1b3a7a","#ffc99a","#d9b67a"],[
+ ["دبي","برج خليفة",()=>PA("M76 150L84 112H90L92 80H95L96 48H98L99 20L100 2L101 20L103 48H105L107 66H110L112 98H117L124 150Z","#9fc3e0")+PA("M100 2L103 48H105L107 66H110L112 98H117L124 150H100Z","#6f97c0")+[[22,90,20],[46,112,18],[140,76,18],[164,104,22]].map(([x,y,w])=>BX(x,y,w,150-y,"#5d7fb0")+[0,1,2].map(k=>BX(x+4,y+8+k*12,w-8,4,"#ffe29a")).join("")).join("")+palm(10,150,.5),
+  "شنو اسم أطول برج بالعالم الموجود بدبي؟|برج خليفة|برج المملكة|برج العرب|برج إيفل\nالجزيرة الصناعية بدبي على شكل شنو؟|نخلة|سمچة|هلال|صقر\nالمجرى المائي اللي يمر بدبي القديمة؟|الخور|النيل|الشط|الترعة\nالقارب الخشبي اللي يعبر الناس بخور دبي؟|العبرة|المشحوف|الفلوكة|الگفة",
+  "عملة الإمارات؟|الدرهم\nالفندق المشهور شكله شراع: برج ...؟|العرب","برج خليفة ارتفاعه 828 متر."],
+ ["أبوظبي","جامع الشيخ زايد",()=>water+BX(30,96,140,38,"#f7f4ee")+dome(100,96,32,"#fff")+dome(56,96,18,"#f2eee6")+dome(144,96,18,"#f2eee6")+[14,44,156,186].map(x=>BX(x-4,40,8,94,"#fff")+BX(x-6,66,12,5,"#e8dcc0")+dome(x,42,5,"#ffc83d")).join("")+[46,66,86,106,126,146].map(x=>PA(`M${x} 134v-14q4-10 8 0v14Z`,"#6fa8c8")).join(""),
+  "شنو عاصمة الإمارات؟|أبوظبي|دبي|الشارقة|العين\nشنو اللون المشهور بيه جامع الشيخ زايد؟|الأبيض|الأحمر|الأزرق|الأخضر\nالمتحف العالمي اللي انفتح بجزيرة السعديات سنة 2017؟|اللوفر|المتحف البريطاني|برلين|متحف العراق\nالجزيرة المشهورة بحلبة سباق السيارات؟|ياس|النخلة|فيلكا|سقطرى",
+  "مؤسس دولة الإمارات: الشيخ ...؟|زايد\nالطير اللي يصيدون بيه وهو من التراث؟|الصقر","أبوظبي أكبر إمارة بالإمارات من حيث المساحة."],
+ ["الشارقة","متحف الحضارة الإسلامية",()=>water+bricks(20,88,160,46,"#efdcae")+[30,52,74,118,140,162].map(x=>PA(`M${x} 122v-16q4-12 10 0v16Z`,"#2f6f8f")).join("")+bricks(76,66,48,68,"#f6e6bc")+dome(100,66,24,"#ffc83d")+PA("M88 134v-28q12-20 24 0v28Z","#14456b")+[24,176].map(x=>dome(x,88,9,"#ffc83d")).join(""),
+  "الشارقة صارت عاصمة عالمية للكتاب سنة؟|2019|2001|2010|2024\nشنو المعرض السنوي اللي تشتهر بيه الشارقة؟|معرض الكتاب|معرض السيارات|معرض الطيران|معرض الزهور\nالسوق المركزي بالشارقة يسمونه السوق الـ...؟|الأزرق|الأحمر|الأخضر|الأبيض\nالمتحف المشهور بالقبة الذهبية بالشارقة متحف الحضارة الـ...؟|الإسلامية|الرومانية|الصينية|الفرعونية",
+  "الإمارة المعروفة بعاصمة الثقافة؟|الشارقة\nالمكان اللي ينحفظ بيه الآثار ويزوره الناس؟|المتحف","الشارقة مشهورة بالمتاحف ومعرض الكتاب."]]],
+["الكويت","🇰🇼",["#2a6fb0","#ffd6a0","#d9b67a"],[
+ ["مدينة الكويت","أبراج الكويت",()=>water+PA("M67 134L72 8L77 134Z","#e8e8e8")+CR(72,62,22,"#2f86c8")+CR(72,30,12,"#3fa6e0")+PA("M112 134L116 28L120 134Z","#e8e8e8")+CR(116,74,17,"#2f86c8")+PA("M145 134L148 46L151 134Z","#ddd")+[[60,54],[66,68],[80,58],[76,74],[110,68],[122,80],[68,26]].map(([x,y])=>CR(x,y,3,"#aee6ff")).join("")+palm(24,134,.7)+palm(182,134,.6),
+  "كم برج بأبراج الكويت؟|3|2|4|5\nشنو لون الأقراص اللي على كرات أبراج الكويت؟|أزرق وأخضر|أحمر وأصفر|أسود|ذهبي بس\nالسوق الشعبي القديم المشهور بالكويت؟|المباركية|الشورجة|خان الخليلي|الحميدية\nيا عملة تعتبر من أغلى العملات بالعالم؟|الدينار الكويتي|الدولار|اليورو|الريال",
+  "السفينة الخشبية الكويتية القديمة، اسمها يشبه طير الليل؟|البوم\nشنو چانوا يغوصون عليه أهل الكويت قبل النفط؟|اللؤلؤ","أبراج الكويت انفتحت للناس سنة 1979."],
+ ["الجهراء","القصر الأحمر",()=>bricks(20,92,160,58,"#b5573a")+[20,36,52,68,120,136,152,168].map(x=>BX(x,84,12,10,"#b5573a")).join("")+[24,176].map(x=>bricks(x-16,70,32,80,"#a34a30")+[x-16,x-3,x+9].map(a=>BX(a,62,8,10,"#a34a30")).join("")).join("")+PA("M86 150v-30q14-20 28 0v30Z","#4a1c10")+[50,66,128,144].map(x=>BX(x,112,8,12,"#4a1c10")).join("")+palm(100,92,.5),
+  "القصر الأحمر مبني بالأساس من شنو؟|الطين|الرخام|الحديد|الخشب\nالمعركة المرتبطة بالقصر الأحمر صارت سنة؟|1920|1958|1899|1946\nالجهراء تقع بأي جهة من مدينة الكويت؟|الغرب|الشرق|البحر|الجنوب الشرقي\nالأرض الرملية الواسعة اللي حوالين الجهراء؟|الصحرا|الأهوار|الغابة|الجبال",
+  "شنو لون قصر الجهراء التاريخي؟|الأحمر\nسفينة الصحرا؟|الجمل","القصر الأحمر من أشهر المعالم التاريخية بالكويت."],
+ ["الأحمدي","حقول النفط",()=>PA("M30 150L50 30L70 150M38 108h24M44 72h12M38 108l18-36M62 108l-18-36","none",'stroke="#3a3a46" stroke-width="5"')+BX(45,20,10,12,"#c0392b")+[100,142].map(x=>BX(x,98,36,52,"#e8e8ee",5)+BX(x,110,36,6,"#c0392b")+PA(`M${x} 98q18-14 36 0Z`,"#cfcfd8")).join("")+PA("M62 140H190","none",'stroke="#8a8a96" stroke-width="7"')+BX(184,40,5,110,"#777")+PA("M186 40q-13-14 0-30q13 18 0 30Z","#ff8a2a"),
+  "مدينة الأحمدي انبنت بالأصل لموظفي شنو؟|شركة النفط|السكك|الميناء الجوي|مصنع السيارات\nأول شحنة نفط كويتي تصدرت سنة؟|1946|1920|1961|1990\nأكبر حقل نفط بالكويت قرب الأحمدي؟|برقان|الرميلة|الغوار|مجنون\nالأحمدي متسمية على اسم الشيخ؟|أحمد الجابر|زايد|عبدالعزيز|جابر العلي",
+  "شنو يسمونه الذهب الأسود؟|النفط\nأكلة كويتية: تمن مطبوخ وياه دجاج أو سمچ؟|المچبوس","حقل برقان من أكبر حقول النفط بالعالم."]]]];
+const SOON="سوريا 🇸🇾,لبنان 🇱🇧,فلسطين 🇵🇸,قطر 🇶🇦,البحرين 🇧🇭,عُمان 🇴🇲,اليمن 🇾🇪,السودان 🇸🇩,ليبيا 🇱🇾,تونس 🇹🇳,الجزائر 🇩🇿,المغرب 🇲🇦,موريتانيا 🇲🇷,الصومال 🇸🇴,جيبوتي 🇩🇯,جزر القمر 🇰🇲".split(",");
+
+const LN=10;
+// علم الدولة يغطي علم العراق المرسوم بصورة الجزيرة (المكان: 743..829 × 512..580)
+const band=(a,b,c)=>BX(743,512,86,23,a)+BX(743,535,86,22,b)+BX(743,557,86,23,c);
+const FLAG=[
+ BX(743,512,86,68,"#006c35")+`<text x="786" y="570" font-size="66" text-anchor="middle">🇸🇦</text>`,
+ band("#111","#fff","#17823b")+PA("M743 512L788 546L743 580Z","#ce1126")+CR(757,546,4,"#fff"),
+ band("#ce1126","#fff","#111")+PA("M786 537l10 4-3 13h-14l-3-13Z","#c09300"),
+ band("#00732f","#fff","#111")+BX(743,512,22,68,"#e8112d"),
+ band("#007a3d","#fff","#ce1126")+PA("M743 512L766 535V557L743 580Z","#111")];
+let W=null; // {c,ci} لمن يكون اللاعب خارج العراق
+X.wp=X.wp||{};
+const st_=(c,ci)=>X.wp[c+"-"+ci]||[];
+const iraqDone=()=>GOV.every((g,i)=>done(i)>=g[1]);
+const cityDone=(c,ci)=>st_(c,ci).length>=LN;
+const cDone=c=>C[c][3].reduce((a,_,i)=>a+Math.min(LN,st_(c,i).length),0);
+const cOpen=c=>iraqDone()&&(c===0||cDone(c-1)>=C[c-1][3].length*LN);
+const cityOpen=(c,ci)=>cOpen(c)&&(ci===0||cityDone(c,ci-1));
+// ترتيب المراحل العشرة: س=سؤال، د=دائرة حروف، ب=بحث، ر=ركّب الجواب
+const PLAN="سدسبرسدسبر";
+function wstage(c,ci,k){const city=C[c][3][ci],g=c*4+ci,r=rng(5000+g*31+k),kind=PLAN[k],nth=[...PLAN.slice(0,k)].filter(x=>x===kind).length,tier=Math.min(3,1+Math.floor(c/2));let L;
+ if(kind==="س"){const [q,a,...x]=Q(city[3])[nth];L={t:"riddle",q:`📍 ${city[0]}: ${q}`,a,x}}
+ else if(kind==="ر"){const [q,a]=Q(city[4])[nth];L={t:"riddle",q,a,x:[],spell:true,extra:pickN([..."ابتدرسعفقكلمنهوي"],4,r)}}
+ else if(kind==="د"){const P=WHEELS.filter(w=>w.l.length>=4&&w.w.length>=3);L=P[P.length-1-(g*2+nth)%P.length]}
+ else{const p=pickN(PICS.filter(z=>z[1].length<=6),4,r);L={t:"search",e:p.map(z=>z[0]).join(" "),w:p.map(z=>z[1]),n:7,d:1}}
+ return {...L,tier}}
+function wScene(c,art){const [a,b,g]=C[c][2];$("bg").innerHTML=`<defs><linearGradient id="wsc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".85" stop-color="${b}"/></linearGradient></defs>${BX(0,0,390,780,"url(#wsc)")}<g transform="translate(0 390) scale(1.95)">${art()}</g>${BX(0,682,390,98,g)}${BX(0,682,390,98,"#0005")}`}
+const wMini=(c,art)=>`<svg viewBox="-10 -10 220 170">${CR(100,75,88,C[c][2][1])}${BX(20,142,160,16,C[c][2][2],8)}${art()}</svg>`;
+function wHead(view,title){drag=null;clearInterval(open.t);$("tools")?.remove();$("extraB")?.remove();show(view);$("back").hidden=false;$("title").textContent=title;save()}
+
+// ===== قائمة الدول =====
+function countries(){W={c:-1};wHead("map","الدول العربية");setScene(-1);
+ const M=$("map");M.innerHTML=`<h1>رحلة العرب</h1><div>${iraqDone()?"اختار دولة":"🔒 خلّص محافظات العراق كلها حتى تنفتح الدول"}</div>`;
+ const G=el("div","lands");
+ const card=(flag,name,sub,cls,go)=>{const b=el("button","land "+cls);b.append(el("span","fl",flag),el("b","",name),el("small","",sub));if(go)b.onclick=go;else b.disabled=true;G.append(b)};
+ const gd=GOV.filter((g,i)=>done(i)>=g[1]).length;card("🇮🇶","العراق",`${gd} من ${GOV.length} محافظة`,iraqDone()?"full":"open",map);
+ C.forEach(([n,f,,cities],c)=>{const tot=cities.length*LN,d=cDone(c);card(f,n,cOpen(c)?`${d} من ${tot} مرحلة`:`🔒 ${cities.length} مدن`,d>=tot?"full":cOpen(c)?"open":"lock",()=>country(c))});
+ SOON.forEach(s=>{const i=s.lastIndexOf(" ");card(s.slice(i+1),s.slice(0,i),"قريباً","soon")});
+ M.append(G);scrollTo(0,0)}
+
+// ===== خريطة مدن الدولة (الطريق) =====
+function country(c){W={c};const [name,flag,cl,cities]=C[c];wHead("map",name);setScene(-1);
+ const M=$("map");M.innerHTML=`<h1>${flag} ${name}</h1><div>${cDone(c)} من ${cities.length*LN} مرحلة</div>`;
+ const P=el("div"),GAP=170,H=cities.length*GAP+40,x=i=>50+26*Math.sin(i*1.15),y=i=>H-100-i*GAP;P.id="path";P.style.height=H+"px";
+ let d=`M ${x(0)} ${y(0)}`;for(let i=1;i<cities.length;i++)d+=` C ${x(i-1)} ${y(i-1)-70}, ${x(i)} ${y(i)+70}, ${x(i)} ${y(i)}`;
+ const road=(col,w,e="")=>`<path d="${d}" stroke="${col}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linecap="round" ${e}/>`;
+ P.innerHTML=`<svg class="scene" viewBox="0 0 100 ${H}" preserveAspectRatio="none">${BX(0,0,100,H,cl[2])}${Array.from({length:60},(_,k)=>{const r=rng(k+c*97);return `<ellipse cx="${r()*100}" cy="${r()*H}" rx="${3+r()*7}" ry="${4+r()*9}" fill="${r()<.5?"#fff":"#000"}" opacity=".08"/>`}).join("")}</svg><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" fill="none">${road("#0006",30)}${road("#ffd98a",22)}${road("#b9824a",3,'stroke-dasharray="8 12"')}</svg>`;
+ let now=0;cities.forEach((_,i)=>{if(cityOpen(c,i))now=i});
+ cities.forEach(([city,,art],i)=>{const n=st_(c,i).length,ok=cityOpen(c,i),w=el("div","pin"),b=el("button","node"+(n>=LN?" done":i===now&&ok?" now":""),ok?i+1:"🔒");b.disabled=!ok;b.onclick=()=>cityMap(c,i);
+  w.style.left=x(i)+"%";w.style.top=y(i)+"px";w.append(b,el("div","name",`${city} ${n}/${LN}`));P.append(w);
+  const v=el("div","vig"+(ok?"":" off"));v.innerHTML=wMini(c,art);v.style.left=(x(i)>50?4:62)+"%";v.style.top=y(i)-62+"px";P.append(v)});
+ M.append(P);P.querySelector(".now")?.scrollIntoView({block:"center"})}
+
+// ===== خريطة المدينة (الجزيرة) =====
+function cityMap(c,ci){W={c,ci};const [name,mark,art]=C[c][3][ci],st=st_(c,ci);wHead("gov",name);setScene(-1);
+ const q=el("div");q.id="isle";q.className="art isl2";const g=el("img");g.src=PLAIN;g.alt="خريطة "+name;g.onload=()=>q.querySelector(".now")?.scrollIntoView({block:"center"});q.append(g);
+ const P=spread(LN),line=a=>a.map((p,k)=>(k?"L":"M")+p.map(v=>v.toFixed(0)).join(" ")).join("");
+ const road=(d,col,w,e="")=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+ let o=road(line(P),"#0004",26,'transform="translate(0 5)"')+road(line(P),"#f6e2a8",20)+road(line(P),"#b9824a",4,'stroke-dasharray="3 14"');
+ if(st.length>1)o+=road(line(P.slice(0,st.length+1)),"#ffb21e",7,'stroke-dasharray="14 12" class="flow"');
+ o+=FLAG[c]+monument(art)+`<path d="M238 32h402l-20 30l20 30H238l20-30Z" fill="#c58a47" stroke="#6d3a1c" stroke-width="5"/><text x="439" y="78" font-size="42" font-family="Lalezar,sans-serif" fill="#fff" stroke="#6d3a1c" stroke-width="8" paint-order="stroke" text-anchor="middle" direction="rtl">${mark}</text>`;
+ q.insertAdjacentHTML("beforeend",`<svg class="over" viewBox="0 0 878 1040">${o}</svg>`);
+ P.forEach(([x,y],k)=>{const boss=k===LN-1,b=el("button","lv"+(k<st.length?" done":k===st.length?" now":" lock")+(boss?" bossn":""),boss&&k>=st.length?"👑":k+1);b.style.left=x/8.78+"%";b.style.top=y/10.4+"%";b.disabled=k>st.length;if(k<st.length)b.append(el("small","","★".repeat(st[k]||0)));b.onclick=()=>wOpen(k);q.append(b);
+  if(k===st.length){const w=el("div","walker");w.innerHTML=jay();w.style.left=(x+(x>439?-62:62))/8.78+"%";w.style.top=y/10.4+"%";q.append(w)}});
+ const top=el("div","islbar");top.append(el("span","",`${st.length} من ${LN} مرحلة`),el("span","",`★ ${st.reduce((a,b)=>a+(b||0),0)}/${LN*3}`));const mt=el("div","meter"),f=el("i");f.style.width=st.length/LN*100+"%";mt.append(f);
+ $("gov").innerHTML="";$("gov").append(top,mt,q)}
+
+// ===== مرحلة خارج العراق =====
+function wOpen(k){const {c,ci}=W,[name,,art]=C[c][3][ci];at=k;miss=0;wHead("play",`${name} · ${k+1}`);wScene(c,art);
+ $("hintB").hidden=false;$("nextB").hidden=true;say("");const A=$("area");A.innerHTML="";const L=wstage(c,ci,k);
+ ({wheel,emoji,search,riddle})[L.t](L,A);A.prepend(el("div","tier t"+L.tier,TIERS[L.tier]));scrollTo(0,0)}
+function wWin(){const {c,ci}=W,key=c+"-"+ci,[name,mark,,,,fact]=C[c][3][ci],st=X.wp[key]=X.wp[key]||[],first=at===st.length,last=at===LN-1;
+ const n=miss===0?3:miss<3?2:1;st[at]=Math.max(st[at]||0,n);const got=[];
+ if(first){coins+=last?33:3;if(last)got.push("👑 ختم المدينة: +30");if(X.task.d!==today())X.task={d:today(),s:0,c:0,paid:false};X.task.s++;if(n===3)X.task.c++}
+ keep();say(first?"عاشت ايدك ✅ +3 عملات":"عاشت ايدك ✅");[523,659,784,1047].forEach((f,i)=>beep(f,i*.12));buzz([50,40,90]);got.push(`📍 ${fact}`);
+ $("hintB").hidden=true;$("nextB").hidden=false;$("nextB").textContent=last?"رجوع للمدن":"المرحلة التالية";
+ const ov=el("div"),box=el("div"),nx=el("button","",last?"المدن":"التالي ◀"),h=el("div","hero2 jump");ov.id="win";h.innerHTML=jay();
+ box.append(h,el("b","","عاشت ايدك!"),el("em","","★".repeat(n)+"☆".repeat(3-n)),el("span","",last?`خلصت ${name} كلها`:`مرحلة ${at+1} من ${LN}`),...got.map(t=>el("span","",t)),nx);ov.append(box);
+ nx.onclick=()=>{ov.remove();$("nextB").onclick()};setTimeout(()=>{if(!$("play").hidden)document.body.append(ov);nx.focus()},700)}
+
+// ===== الربط ويا اللعبة =====
+const openW=open;open=k=>{if(W&&W.ci!==undefined)return wOpen(k);openW(k)};
+const winW=win;win=()=>{if(W&&W.ci!==undefined)return wWin();winW()};
+const islandW=island;island=i=>{W=null;islandW(i)};
+const nextW=$("nextB").onclick;
+$("nextB").onclick=()=>{if(!W||W.ci===undefined)return nextW();if(Ads&&++passed%3===0)Ads.interstitial().catch(()=>{});at+1<LN?wOpen(at+1):country(W.c)};
+const backW=$("back").onclick;
+$("back").onclick=()=>{if(!W)return backW();if(!$("play").hidden)return cityMap(W.c,W.ci);if(!$("gov").hidden)return country(W.c);W.c>=0?countries():map()};
+const mapW=map;map=()=>{W=null;mapW();const b=el("button","arab","🌍 الدول العربية"+(iraqDone()?"":" 🔒"));b.onclick=countries;$("map").querySelector(".menu").after(b)};
 window.__t={stage:n=>stage(n),PROV,RID,CNT,ORD,TF,WORDS,MEAN,kindOf,open:(g,k)=>{cur=g;open(k)},win:()=>win()};
 })();
 </script>
