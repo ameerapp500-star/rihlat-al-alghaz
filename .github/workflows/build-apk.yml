@@ -23,21 +23,37 @@ jobs:
           npx cap init "رحلة الألغاز" com.amir.alghaz --web-dir=www
           npx cap add android
           sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' android/app/src/main/AndroidManifest.xml
-      - name: Ads (AdMob TEST only - do not upload to the store)
+      - name: Ads (AdMob + Start.io)
+        env:
+          # true = إعلانات تجريبية للفحص. قبل النشر بالمتجر خليها false
+          TEST_ADS: "false"
+          # AdMob: أرقامك الحقيقية
+          ADMOB_APP_ID: "ca-app-pub-1113053758030036~7095449704"
+          ADMOB_REWARDED: "ca-app-pub-1113053758030036/4100998583"
+          ADMOB_INTERSTITIAL: "ca-app-pub-1113053758030036/9338469665"
         run: |
           M=android/app/src/main/AndroidManifest.xml
           J=android/app/src/main/java/com/amir/alghaz
-          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />\n    </application>#' $M
+          sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' $M
+          sed -i 's#</application>#    <provider android:name="com.startapp.sdk.adsbase.StartAppInitProvider" android:authorities="${applicationId}.startappinitprovider" tools:node="remove" />\n    </application>#' $M
+          sed -i "s#</application>#    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\" />\n    </application>#" $M
           printf '\ndependencies {\n    implementation "com.google.android.gms:play-services-ads:25.6.0"\n}\n' >> android/app/build.gradle
+          printf '\ndependencies {\n    implementation "com.startapp:inapp-sdk:5.+"\n}\n' >> android/app/build.gradle
           cat > $J/MainActivity.java <<'EOF'
           package com.amir.alghaz;
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.StartAppSDK;
           import com.google.android.gms.ads.MobileAds;
           public class MainActivity extends BridgeActivity {
+            public static final boolean TEST = TEST_FLAG;
             @Override
             public void onCreate(Bundle state) {
               registerPlugin(AdsPlugin.class);
+              StartAppSDK.setTestAdsEnabled(TEST);
+              StartAppSDK.initParams(this, "211701651").setReturnAdsEnabled(false).init();
+              StartAppAd.disableSplash();
               super.onCreate(state);
               MobileAds.initialize(this);
             }
@@ -60,47 +76,91 @@ jobs:
           import com.google.android.gms.ads.rewarded.RewardItem;
           import com.google.android.gms.ads.rewarded.RewardedAd;
           import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+          import com.startapp.sdk.adsbase.Ad;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener;
+          import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
+          import com.startapp.sdk.adsbase.adlisteners.VideoListener;
           @CapacitorPlugin(name = "Ads")
           public class AdsPlugin extends Plugin {
             @PluginMethod
-            public void rewarded(final PluginCall call) {
-              getActivity().runOnUiThread(new Runnable() { public void run() {
-                toast("AdMob: loading...");
-                RewardedAd.load(getActivity(), "ca-app-pub-3940256099942544/5224354917", new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
-                  @Override public void onAdLoaded(RewardedAd ad) {
-                    final boolean[] got = { false };
-                    ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                      @Override public void onAdDismissedFullScreenContent() { done(call, got[0]); }
-                      @Override public void onAdFailedToShowFullScreenContent(AdError e) { report(e.getCode(), e.getMessage()); done(call, false); }
-                    });
-                    ad.show(getActivity(), new OnUserEarnedRewardListener() {
-                      public void onUserEarnedReward(RewardItem item) { got[0] = true; }
-                    });
-                  }
-                  @Override public void onAdFailedToLoad(LoadAdError e) { report(e.getCode(), e.getMessage()); done(call, false); }
-                });
-              }});
+            public void interstitial(final PluginCall call) {
+              getActivity().runOnUiThread(new Runnable() { public void run() { admobInterstitial(call); }});
             }
             @PluginMethod
-            public void interstitial(final PluginCall call) {
+            public void rewarded(final PluginCall call) {
+              getActivity().runOnUiThread(new Runnable() { public void run() { admobRewarded(call); }});
+            }
+            // AdMob first; if it has no ad, fall back to Start.io
+            private void admobRewarded(final PluginCall call) {
+              RewardedAd.load(getActivity(), "REWARDED_ID", new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+                @Override public void onAdLoaded(RewardedAd ad) {
+                  final boolean[] got = { false };
+                  ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    @Override public void onAdDismissedFullScreenContent() { done(call, got[0]); }
+                    @Override public void onAdFailedToShowFullScreenContent(AdError e) { show(call, true); }
+                  });
+                  ad.show(getActivity(), new OnUserEarnedRewardListener() {
+                    public void onUserEarnedReward(RewardItem item) { got[0] = true; }
+                  });
+                }
+                @Override public void onAdFailedToLoad(LoadAdError e) { why("AdMob " + e.getCode()); show(call, true); }
+              });
+            }
+            private void admobInterstitial(final PluginCall call) {
+              InterstitialAd.load(getActivity(), "INTERSTITIAL_ID", new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+                @Override public void onAdLoaded(InterstitialAd ad) {
+                  ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    @Override public void onAdDismissedFullScreenContent() { done(call, false); }
+                    @Override public void onAdFailedToShowFullScreenContent(AdError e) { show(call, false); }
+                  });
+                  ad.show(getActivity());
+                }
+                @Override public void onAdFailedToLoad(LoadAdError e) { why("AdMob " + e.getCode()); show(call, false); }
+              });
+            }
+            private void show(final PluginCall call, final boolean video) {
               getActivity().runOnUiThread(new Runnable() { public void run() {
-                InterstitialAd.load(getActivity(), "ca-app-pub-3940256099942544/1033173712", new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
-                  @Override public void onAdLoaded(InterstitialAd ad) {
-                    ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                      @Override public void onAdDismissedFullScreenContent() { done(call, false); }
-                      @Override public void onAdFailedToShowFullScreenContent(AdError e) { done(call, false); }
+                why("loading...");
+                final StartAppAd ad = new StartAppAd(getActivity());
+                final boolean[] got = { false };
+                if (video) ad.setVideoListener(new VideoListener() { public void onVideoCompleted() { got[0] = true; } });
+                AdEventListener load = new AdEventListener() {
+                  public void onReceiveAd(Ad a) {
+                    why("ready");
+                    ad.showAd(new AdDisplayListener() {
+                      public void adHidden(Ad x) { done(call, got[0]); }
+                      public void adDisplayed(Ad x) {}
+                      public void adClicked(Ad x) {}
+                      public void adNotDisplayed(Ad x) { why("not displayed"); done(call, false); }
                     });
-                    ad.show(getActivity());
                   }
-                  @Override public void onAdFailedToLoad(LoadAdError e) { done(call, false); }
-                });
+                  public void onFailedToReceiveAd(Ad a) { report(a == null ? "no details" : String.valueOf(a.getErrorMessage())); done(call, false); }
+                };
+                if (video) ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, load); else ad.loadAd(load);
               }});
             }
-            private void toast(String text) {
-              android.widget.Toast.makeText(getActivity(), text, android.widget.Toast.LENGTH_SHORT).show();
+            private void why(String reason) {
+              if (MainActivity.TEST) android.widget.Toast.makeText(getActivity(), "Ad: " + reason, android.widget.Toast.LENGTH_LONG).show();
             }
-            private void report(int code, String message) {
-              new android.app.AlertDialog.Builder(getActivity()).setTitle("AdMob error").setMessage("CODE: " + code + "\n" + message).setPositiveButton("OK", null).show();
+            private String check(String host) {
+              try {
+                return host + "\n  OK " + java.net.InetAddress.getByName(host).getHostAddress();
+              } catch (Exception e) {
+                return host + "\n  FAIL";
+              }
+            }
+            private void report(final String reason) {
+              if (!MainActivity.TEST) return;
+              new Thread(new Runnable() { public void run() {
+                final String text = check("google.com")
+                  + "\n\n" + check("start.io")
+                  + "\n\n" + check("sdk-exchange.startappservice.com")
+                  + "\n\nERROR: " + reason;
+                getActivity().runOnUiThread(new Runnable() { public void run() {
+                  new android.app.AlertDialog.Builder(getActivity()).setTitle("Ad error").setMessage(text).setPositiveButton("OK", null).show();
+                }});
+              }}).start();
             }
             private void done(PluginCall call, boolean rewarded) {
               JSObject r = new JSObject();
@@ -109,6 +169,8 @@ jobs:
             }
           }
           EOF
+          sed -i "s/TEST_FLAG/$TEST_ADS/" $J/MainActivity.java
+          sed -i "s#REWARDED_ID#$ADMOB_REWARDED#; s#INTERSTITIAL_ID#$ADMOB_INTERSTITIAL#" $J/AdsPlugin.java
       - name: Icon and version
         run: |
           sudo apt-get update
@@ -120,7 +182,7 @@ jobs:
               convert icon.png -resize ${d#*:}x${d#*:} $RES/mipmap-${d%:*}/$n.png
             done
           done
-          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.1-test\"/" android/app/build.gradle
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.2\"/" android/app/build.gradle
       - name: Build and sign
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
